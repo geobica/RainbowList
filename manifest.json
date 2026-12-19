@@ -8,5 +8,12 @@
   ],
   "action": {
     "default_popup": "dropdown.html"
-  }
+  },
+  "options_ui": {
+    "page": "dashboard.html",
+    "open_in_tab": true
+  },
+  "host_permissions": [
+    "https://web.jackys.club/*"
+  ]
 }

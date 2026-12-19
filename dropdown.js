@@ -24,3 +24,12 @@ document.querySelectorAll("button").forEach(async button => {
         }
     }
 });
+
+document.addEventListener("DOMContentLoaded", async () => {
+    const { name = "" } = await browser.storage.local.get("name");
+    if(name.length==0){
+        document.getElementById("taggingasnamearea").innerHTML = 'Tags will be stored in local storage, and can be submitted by logging in or registering on <a href="'+browser.runtime.getURL("dashboard.html")+'" target="_blank">the dashboard</a>.';
+    }else{
+        document.getElementById("taggingasnamearea").innerHTML = 'Tagging as '+name+'. You can submit your tags through <a href="'+browser.runtime.getURL("dashboard.html")+'" target="_blank">the dashboard</a>.'
+    }
+});
