@@ -15,5 +15,9 @@
   },
   "host_permissions": [
     "https://web.jackys.club/*"
-  ]
+  ],
+  "content_scripts": [{
+    "matches": ["<all_urls>"],
+    "js": ["main.js"]
+  }]
 }

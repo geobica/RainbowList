@@ -38,15 +38,17 @@ async function privkeychanged(){
                 own_categorizations[pubkey_to_name[pubkey]] = {};
             }
             if(name.length==0){
-                for(const url of Object.keys(own_categorizations[name])){
-                    if(pubkey_to_name[pubkey] in source_categorizations){
-                        if(!(url in source_categorizations[pubkey_to_name[pubkey]])){
-                            own_categorizations[pubkey_to_name[pubkey]][url] = own_categorizations[name][url];
-                        }else if(!sameSet(source_categorizations[pubkey_to_name[pubkey]][url],own_categorizations[name][url])){
+                if(name in own_categorizations){
+                    for(const url of Object.keys(own_categorizations[name])){
+                        if(pubkey_to_name[pubkey] in source_categorizations){
+                            if(!(url in source_categorizations[pubkey_to_name[pubkey]])){
+                                own_categorizations[pubkey_to_name[pubkey]][url] = own_categorizations[name][url];
+                            }else if(!sameSet(source_categorizations[pubkey_to_name[pubkey]][url],own_categorizations[name][url])){
+                                own_categorizations[pubkey_to_name[pubkey]][url] = own_categorizations[name][url];
+                            }
+                        }else{
                             own_categorizations[pubkey_to_name[pubkey]][url] = own_categorizations[name][url];
                         }
-                    }else{
-                        own_categorizations[pubkey_to_name[pubkey]][url] = own_categorizations[name][url];
                     }
                 }
             }
@@ -147,4 +149,5 @@ document.addEventListener("DOMContentLoaded", async () => {
     const { privkey = "" } = await browser.storage.local.get("privkey");
     document.getElementById("privatekey").innerHTML = privkey;
     await privkeychanged();
+    await update_pulled_tags();
 });
