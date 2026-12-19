@@ -10,10 +10,17 @@ async function publicKeyFromPrivate(privB64) {
     return b64([0x30,0x82,0x0a,0x32,0x30,0x0b,0x06,0x09,0x60,0x86,0x48,0x01,0x65,0x03,0x04,0x03,0x13,0x03,0x82,0x0a,0x21,0x00, ...pub]);
 }
 
-document.getElementById("privatekey").addEventListener("input", async (event) => {
+function sameSet(a, b){
+  const setA = new Set(a);
+  const setB = new Set(b);
+
+  return setA.size === setB.size &&
+    [...setA].every(value => setB.has(value));
+}
+
+async function privkeychanged(){
     privkey = privatekey.value;
     pubkey = await publicKeyFromPrivate(privkey);
-    console.log(pubkey);
 
     try{
         const response = await fetch("https://web.jackys.club/pubkeytoname", { method: "POST" });
@@ -22,10 +29,29 @@ document.getElementById("privatekey").addEventListener("input", async (event) =>
         }
 
         const pubkey_to_name = await response.json();
-        console.log("pubkey_to_name");
-        console.log(pubkey_to_name);
-        console.log(pubkey in pubkey_to_name);
         if(pubkey in pubkey_to_name){
+            await update_pulled_tags();
+            const { name = "" } = await browser.storage.local.get("name");
+            const { own_categorizations = {} } = await browser.storage.local.get("own_categorizations");
+            const { source_categorizations = {} } = await browser.storage.local.get("source_categorizations");
+            if(!(pubkey_to_name[pubkey] in own_categorizations)){
+                own_categorizations[pubkey_to_name[pubkey]] = {};
+            }
+            if(name.length==0){
+                for(const url of Object.keys(own_categorizations[name])){
+                    if(pubkey_to_name[pubkey] in source_categorizations){
+                        if(!(url in source_categorizations[pubkey_to_name[pubkey]])){
+                            own_categorizations[pubkey_to_name[pubkey]][url] = own_categorizations[name][url];
+                        }else if(!sameSet(source_categorizations[pubkey_to_name[pubkey]][url],own_categorizations[name][url])){
+                            own_categorizations[pubkey_to_name[pubkey]][url] = own_categorizations[name][url];
+                        }
+                    }else{
+                        own_categorizations[pubkey_to_name[pubkey]][url] = own_categorizations[name][url];
+                    }
+                }
+            }
+            await browser.storage.local.set({ own_categorizations: own_categorizations });
+
             document.getElementById("username").innerHTML = "Logged in as: "+pubkey_to_name[pubkey];
             await browser.storage.local.set({ privkey: privkey });
             await browser.storage.local.set({ pubkey: pubkey });
@@ -34,6 +60,10 @@ document.getElementById("privatekey").addEventListener("input", async (event) =>
     }catch(error){
         console.log(error.message);
     }
+}
+
+document.getElementById("privatekey").addEventListener("input", async (event) => {
+    await privkeychanged();
 });
 
 async function fieldchanged(){
@@ -63,6 +93,17 @@ async function signstring(privB64, text){
     return btoa(String.fromCharCode(...sig));
 }
 
+async function update_pulled_tags(){
+    const response = await fetch("https://web.jackys.club/allusercategorizations", { method: "POST" });
+    if(!response.ok){
+        throw new Error(`Request failed: ${response.status}`);
+    }
+
+    const allusercategorizations = await response.json();
+
+    await browser.storage.local.set({ source_categorizations: allusercategorizations });
+}
+
 document.getElementById("submittags").addEventListener("click", async () => {
     const { own_categorizations = {} } = await browser.storage.local.get("own_categorizations");
     const { name = "" } = await browser.storage.local.get("name");
@@ -73,8 +114,11 @@ document.getElementById("submittags").addEventListener("click", async () => {
     }
     let content = [];
     let signature = [];
-    for(const url of Object.keys(own_categorizations)){
-        const marking_string = name+" marks "+url+" as "+own_categorizations[url];
+    if(!(name in own_categorizations)){
+        own_categorizations[name] = {};
+    }
+    for(const url of Object.keys(own_categorizations[name])){
+        const marking_string = name+" marks "+url+" as "+own_categorizations[name][url];
         content.push(marking_string);
         signature.push(await signstring(privkey, marking_string));
     }
@@ -89,10 +133,18 @@ document.getElementById("submittags").addEventListener("click", async () => {
         }),
     });
 
+    await update_pulled_tags();
+
     if (!response.ok) {
         throw new Error(`Request failed: ${response.status}`);
     }
 
     const result = await response.json();
-    console.log(result);
+});
+
+
+document.addEventListener("DOMContentLoaded", async () => {
+    const { privkey = "" } = await browser.storage.local.get("privkey");
+    document.getElementById("privatekey").innerHTML = privkey;
+    await privkeychanged();
 });
