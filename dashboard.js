@@ -97,7 +97,6 @@ async function signstring(privB64, text){
 }
 
 async function update_pulled_tags(){
-    console.log("update_pulled_tags");
     const response = await fetch("https://web.jackys.club/allusercategorizations", { method: "POST" });
     if(!response.ok){
         throw new Error(`Request failed: ${response.status}`);
@@ -106,7 +105,6 @@ async function update_pulled_tags(){
     const allusercategorizations = await response.json();
 
     await browser.storage.local.set({ source_categorizations: allusercategorizations });
-    console.log("source_categorizations",allusercategorizations);
 }
 
 document.getElementById("submittags").addEventListener("click", async () => {
@@ -147,10 +145,15 @@ document.getElementById("submittags").addEventListener("click", async () => {
     const result = await response.json();
 });
 
+document.getElementById("subscriptions").addEventListener("input", async (event) => {
+    const subscriptions = str.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
+    await browser.storage.local.set({ subscriptions: subscriptions });
+});
 
 document.addEventListener("DOMContentLoaded", async () => {
     const { privkey = "" } = await browser.storage.local.get("privkey");
     document.getElementById("privatekey").innerHTML = privkey;
+    document.getElementById("subscriptions").innerHTML
     await privkeychanged();
     await update_pulled_tags();
 });
