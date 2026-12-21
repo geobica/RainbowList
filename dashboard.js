@@ -20,9 +20,10 @@ function sameSet(a, b){
 
 async function privkeychanged(){
     privkey = privatekey.value;
-    pubkey = await publicKeyFromPrivate(privkey);
 
     try{
+        pubkey = await publicKeyFromPrivate(privkey);
+
         const response = await fetch("https://web.jackys.club/pubkeytoname", { method: "POST" });
         if(!response.ok){
             throw new Error(`Request failed: ${response.status}`);
@@ -96,6 +97,7 @@ async function signstring(privB64, text){
 }
 
 async function update_pulled_tags(){
+    console.log("update_pulled_tags");
     const response = await fetch("https://web.jackys.club/allusercategorizations", { method: "POST" });
     if(!response.ok){
         throw new Error(`Request failed: ${response.status}`);
@@ -104,6 +106,7 @@ async function update_pulled_tags(){
     const allusercategorizations = await response.json();
 
     await browser.storage.local.set({ source_categorizations: allusercategorizations });
+    console.log("source_categorizations",allusercategorizations);
 }
 
 document.getElementById("submittags").addEventListener("click", async () => {
