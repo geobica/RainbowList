@@ -157,3 +157,54 @@ document.addEventListener("DOMContentLoaded", async () => {
     await privkeychanged();
     await update_pulled_tags();
 });
+
+
+async function makekeypair(){
+    const b64 = (bytes) => btoa(String.fromCharCode(...bytes));
+    try{ // firefox doesn't have this but I guess chrome does
+      const k = await crypto.subtle.generateKey({name: "ML-DSA-87"}, true, ["sign", "verify"]);
+      storageprivatekey.value = b64(new Uint8Array(await crypto.subtle.exportKey("pkcs8", k.privateKey)));
+      storagepublickey.value = b64(new Uint8Array(await crypto.subtle.exportKey("spki", k.publicKey)));
+    }catch{
+      const seed = crypto.getRandomValues(new Uint8Array(32));
+      const pub = ml_dsa87.keygen(seed).publicKey;
+      storageprivatekey.value = b64([0x30,0x34,0x02,0x01,0x00,0x30,0x0b,0x06,0x09,0x60,0x86,0x48,0x01,0x65,0x03,0x04,0x03,0x13,0x04,0x22,0x80,0x20, ...seed]);
+      storagepublickey.value = b64([0x30,0x82,0x0a,0x32,0x30,0x0b,0x06,0x09,0x60,0x86,0x48,0x01,0x65,0x03,0x04,0x03,0x13,0x03,0x82,0x0a,0x21,0x00, ...pub]);
+    }
+    namefieldchanged();
+}
+async function namefieldchanged(){
+    namefield.value = namefield.value.replace(/[^a-zA-Z0-9_-]/g, '');
+    if(namefield.value.length==0||storagepublickey.value.length==0){
+      postablemessage.value = "";
+      postablepublickey.value = "";
+      postablesignature.value = "";
+    }else{
+      postablemessage.value = namefield.value+"@web.jackys.club claims web.jackys.club/k/"+namefield.value;
+      postablepublickey.value = storagepublickey.value;
+      postablesignature.value = await signstring(storageprivatekey.value, postablemessage.value);
+    }
+}
+document.getElementById("namefield").addEventListener("input", async (event) => {
+    const { source_categorizations = {} } = await browser.storage.local.get("source_categorizations");
+    document.getElementById("usernametaken").hidden=true;
+    if(Object.keys(source_categorizations).includes(namefield.value+"@web.jackys.club")){
+        document.getElementById("usernametaken").hidden=false;
+    }
+    await namefieldchanged();
+});
+document.getElementById("registerbutton").addEventListener("click", async () => {
+    await makekeypair();
+
+    const response = await fetch("https://web.jackys.club/api/ledgerappend", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+            content: postablemessage.value,
+            pubkey: postablepublickey.value,
+            signature: postablesignature.value
+        }),
+    });
+
+    privatekey.value = storageprivatekey.value;
+});
