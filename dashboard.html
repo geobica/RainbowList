@@ -1,8 +1,21 @@
+Welcome to RainbowList!
+</br>
+</br>
+RainbowList is a browser extension that marks websites by whether their content is known to be human-generated or AI-generated, so it's easier to avoid the SEO slop that fills up search results nowadays. There are millions of websites out there, so determining whether every page is legitimate is a monumental undertaking. That's why this extension also has built-in crowdsourcing features, so you can contribute your findings as you browse!
+</br>
+</br>
+To prevent bad actors from contributing fraudulent ratings, the crowdsourcing mechanic relies on a Web of Trust system. By default, the markings shown to users are those from the list curated by geobica@web.jackys.club, as well as
+</br>
+</br>
+So far, <> pages across <> domain names have been categorized by <> different contributors.
+</br>
+</br>
 <div id="subscriptionsection">
     Pick users whose lists you want to use to mark pages while browsing:
 <textarea id="subscriptions" type="text" value="" rows="3" cols="100">test@web.jackys.club</textarea>
 </div>
-<div id="registersection">
+<div style="width: 100%; overflow: hidden;">
+<div style="width: 50%; float: left;" id="registersection">
 Pick a username to register: <textarea id="namefield" type="text" value="" rows="1" cols="30"></textarea>@web.jackys.club
 <button id="registerbutton" type="button">Get Keys and Register Name</button>
     </br>
@@ -15,7 +28,7 @@ Pick a username to register: <textarea id="namefield" type="text" value="" rows=
 <textarea id="postablemessage" type="text" value="" rows="3" cols="100" hidden></textarea>
 Notice: As this extension is currently in beta, accounts created by people who I am not able to verify the identity of may be deleted later.
 </div>
-<div id="loginsection">
+<div style="margin-left: 50%;" id="loginsection">
     Login
     </br>
     Eventually, you will be able to login by uploading your key.
@@ -28,10 +41,20 @@ Notice: As this extension is currently in beta, accounts created by people who I
         You are not currently logged in.
     </div>
 </div>
+</div>
 <div>
     Submission section
+    </br>
     To upload the URLs you've tagged locally, press this:
+    </br>
     <button id="submittags" type="button">Submit Tags</button>
+</div>
+<div>
+    Vouch for a user
+    </br>
+    Enter the name of a user: <textarea id="userview" type="text" value="" rows="1" cols="30" hidden></textarea>@web.jackys.club
+    </br>
+    to the right of this it should show a column of users they vouch for, and a column of websites they've marked as being their own
 </div>
 
 <script type="module" src="dashboard.js"></script>
