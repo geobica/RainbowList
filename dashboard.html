@@ -7,15 +7,17 @@ RainbowList is a browser extension that marks websites by whether their content 
 To prevent bad actors from contributing fraudulent ratings, the crowdsourcing mechanic relies on a Web of Trust system. By default, the markings shown to users are those from the list curated by geobica@web.jackys.club, as well as
 </br>
 </br>
-So far, <> pages across <> domain names have been categorized by <> different contributors.
+<p>So far, <span id="pagecount">...</span> pages across <span id="domaincount">...</span> domain names have been categorized by <span id="contributorcount">...</span> different contributors.</p>
 </br>
 </br>
 <div id="subscriptionsection">
     Pick users whose lists you want to use to mark pages while browsing:
 <textarea id="subscriptions" type="text" value="" rows="3" cols="100">test@web.jackys.club</textarea>
 </div>
-<div style="width: 100%; overflow: hidden;">
-<div style="width: 50%; float: left;" id="registersection">
+    <hr>
+<div style="display: flex;">
+<div style="flex: 1; min-width: 0; text-align: center;" id="registersection">
+    <h2>Register</h2>
 Pick a username to register: <textarea id="namefield" type="text" value="" rows="1" cols="30"></textarea>@web.jackys.club
 <button id="registerbutton" type="button">Get Keys and Register Name</button>
     </br>
@@ -28,33 +30,42 @@ Pick a username to register: <textarea id="namefield" type="text" value="" rows=
 <textarea id="postablemessage" type="text" value="" rows="3" cols="100" hidden></textarea>
 Notice: As this extension is currently in beta, accounts created by people who I am not able to verify the identity of may be deleted later.
 </div>
-<div style="margin-left: 50%;" id="loginsection">
-    Login
+<hr style="margin: 0 1em;">
+<div style="flex: 1; min-width: 0; text-align: center;" id="loginsection">
+    <h2>Login</h2>
+<!--    Eventually, you will be able to login by uploading your key.-->
+<!--    </br>-->
+<!--    <button id="keyupload" type="button" hidden>Upload your key</button>-->
+<!--    <input id="imageinput" type="file" accept="image/*" hidden>-->
+    Paste your private key here:
     </br>
-    Eventually, you will be able to login by uploading your key.
-    </br>
-    <button id="keyupload" type="button" hidden>Upload your key</button>
-    <input id="imageinput" type="file" accept="image/*" hidden>
-    or paste it here:
-    <textarea id="privatekey" type="text" value="" rows="3" cols="100"></textarea>
+    <textarea id="privatekey" type="text" value="" rows="1" cols="80" style="max-width: 90%; box-sizing: border-box;"></textarea>
     <div id="username">
         You are not currently logged in.
     </div>
 </div>
 </div>
-<div>
-    Submission section
+    <hr>
+<div style="flex: 1; min-width: 0; text-align: center;" id="submitsection">
+    <h2>Submit Tags</h2>
+    You have <span id="unsubmittedcount">...</span> pages with changes stored locally that have not been submitted.
     </br>
     To upload the URLs you've tagged locally, press this:
     </br>
     <button id="submittags" type="button">Submit Tags</button>
 </div>
+    <hr>
+<div style="display: flex; gap: 3em;">
 <div>
     Vouch for a user
     </br>
-    Enter the name of a user: <textarea id="userview" type="text" value="" rows="1" cols="30" hidden></textarea>@web.jackys.club
+    Enter the name of a user: <textarea id="userview" type="text" value="" rows="1" cols="30"></textarea>@web.jackys.club
+</div>
+<div>Users they vouch for<div id="vouchedusers"></div></div>
+<div>Websites they've marked as their own<div id="ownwebsites"></div></div>
     </br>
-    to the right of this it should show a column of users they vouch for, and a column of websites they've marked as being their own
+    <button id="vouchbutton" type="button" disabled>Vouch for @web.jackys.club</button>
+    <div id="vouchstatus"></div>
 </div>
 
 <script type="module" src="dashboard.js"></script>

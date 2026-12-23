@@ -105,7 +105,92 @@ async function update_pulled_tags(){
     const allusercategorizations = await response.json();
 
     await browser.storage.local.set({ source_categorizations: allusercategorizations });
+    show_totals(allusercategorizations);
 }
+
+function show_totals(categorizations_by_user){
+    const pages = new Set();
+    const domains = new Set();
+    const contributors = new Set();
+    for(const [user, categorizations] of Object.entries(categorizations_by_user)){
+        for(const [url, categories] of Object.entries(categorizations)){
+            if(categories.length==0){
+                continue;
+            }
+            const page = url.trim().replace(/^https?:\/\//i, "").replace(/\/+$/, "");
+            pages.add(page);
+            domains.add(page.split(/[\/?#:]/)[0].replace(/^\*?\./, "").toLowerCase());
+            contributors.add(user);
+        }
+    }
+    document.getElementById("pagecount").innerText = pages.size;
+    document.getElementById("domaincount").innerText = domains.size;
+    document.getElementById("contributorcount").innerText = contributors.size;
+}
+
+async function show_unsubmitted_count(){
+    const { name = "", own_categorizations = {}, source_categorizations = {} } = await browser.storage.local.get(["name", "own_categorizations", "source_categorizations"]);
+    const own = own_categorizations[name] ?? {};
+    const submitted = source_categorizations[name] ?? {};
+    document.getElementById("unsubmittedcount").innerText = Object.keys(own).filter(url => !sameSet(own[url], submitted[url] ?? [])).length;
+}
+
+browser.storage.onChanged.addListener(show_unsubmitted_count);
+show_unsubmitted_count();
+
+document.getElementById("userview").addEventListener("input", async () => {
+    const typed = userview.value;
+    vouchedusers.innerText = "";
+    ownwebsites.innerText = "";
+    vouchstatus.innerText = "";
+    vouchbutton.innerText = "Vouch for "+typed.trim()+"@web.jackys.club";
+    vouchbutton.disabled = true;
+    if(typed.trim().length==0){
+        return;
+    }
+    const response = await fetch("https://web.jackys.club/api/k/"+encodeURIComponent(typed.trim()));
+    console.log(response);
+    if(!response.ok){
+        return;
+    }
+    const user = await response.json();
+    if(userview.value!=typed){ // in case the name field was edited while the API was loading
+        return;
+    }
+    vouchedusers.innerText = user.vouches_for.join("\n");
+    ownwebsites.innerText = user.own_websites.join("\n");
+    vouchbutton.value = user.name;
+    vouchbutton.disabled = false;
+});
+
+document.getElementById("vouchbutton").addEventListener("click", async () => {
+    const vouched = vouchbutton.value;
+    const { name = "" } = await browser.storage.local.get("name");
+    const { privkey = "" } = await browser.storage.local.get("privkey");
+    const { pubkey = "" } = await browser.storage.local.get("pubkey");
+    if(name.length==0){
+        vouchstatus.innerText = "Log in to vouch for someone.";
+        return;
+    }
+    const content = name+" vouches for "+vouched;
+    try{
+        const response = await fetch("https://web.jackys.club/api/ledgerappend", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                content: content,
+                pubkey: pubkey,
+                signature: await signstring(privkey, content)
+            }),
+        });
+        if(!response.ok){
+            throw new Error(`Request failed: ${response.status}`);
+        }
+        vouchstatus.innerText = "Submitted: "+content;
+    }catch(error){
+        vouchstatus.innerText = "Could not vouch for "+vouched+": "+error.message;
+    }
+});
 
 document.getElementById("submittags").addEventListener("click", async () => {
     const { own_categorizations = {} } = await browser.storage.local.get("own_categorizations");
@@ -121,7 +206,7 @@ document.getElementById("submittags").addEventListener("click", async () => {
         own_categorizations[name] = {};
     }
     for(const url of Object.keys(own_categorizations[name])){
-        const marking_string = name+" marks "+url+" as "+own_categorizations[name][url];
+        const marking_string = name+" marks "+url+" as "+(own_categorizations[name][url].join(",") || "none");
         content.push(marking_string);
         signature.push(await signstring(privkey, marking_string));
     }
