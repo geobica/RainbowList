@@ -124,3 +124,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         document.getElementById("taggingasnamearea").innerHTML = 'Tagging as '+name+'. You can submit your tags through <a href="'+browser.runtime.getURL("dashboard.html")+'" target="_blank">the dashboard</a>.'
     }
 });
+
+document.getElementById("url_being_tagged").addEventListener("input", async (event) => {
+    document.querySelectorAll("button").forEach(button => refresh_button(button));
+});
