@@ -1,6 +1,8 @@
 {
   "manifest_version": 3,
   "name": "RainbowList",
+  "short_name": "RainbowList",
+  "icons": {"128": "icon128px.png"},
   "version": "0.0.0",
   "permissions": [
     "storage",
