@@ -6,13 +6,33 @@ function sameSet(a, b){
     [...setA].every(value => setB.has(value));
 }
 
+const PERSONAL_CATEGORIES = ["own_page", "known_owner"];
+
 async function refresh_button(button){
     const [tab] = await browser.tabs.query({ active: true, currentWindow: true });
     const { source_categorizations = {} } = await browser.storage.local.get("source_categorizations");
     const { own_categorizations = {} } = await browser.storage.local.get("own_categorizations");
     const { name = "" } = await browser.storage.local.get("name");
+    const { subscriptions = ["geobica@web.jackys.club"] } = await browser.storage.local.get("subscriptions");
     const url_being_tagged = document.getElementById("url_being_tagged").value;
-    button.style.backgroundColor = "";
+
+    let tagged_by_subscription = false;
+    if(!PERSONAL_CATEGORIES.includes(button.value)){
+        for(const user of subscriptions){
+            if(user==name || !(user in source_categorizations)){
+                continue;
+            }
+            for(const url of Object.keys(source_categorizations[user])){
+                if(url_to_tag(url)==url_to_tag(url_being_tagged)){
+                    if(source_categorizations[user][url].includes(button.value)){
+                        tagged_by_subscription = true;
+                    }
+                }
+            }
+        }
+    }
+
+    button.style.backgroundColor = tagged_by_subscription ? "#777777" : "";
     if(name in own_categorizations && name in source_categorizations){
         if(url_being_tagged in own_categorizations[name] && url_being_tagged in source_categorizations[name]){
             if(sameSet(own_categorizations[name][url_being_tagged], source_categorizations[name][url_being_tagged])){
@@ -118,6 +138,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     const { name = "" } = await browser.storage.local.get("name");
     const [tab] = await browser.tabs.query({ active: true, currentWindow: true });
     document.getElementById("url_being_tagged").value = url_to_tag(new URL(tab.url).hostname);
+    document.querySelectorAll("button").forEach(button => refresh_button(button));
     if(name.length==0){
         document.getElementById("taggingasnamearea").innerHTML = 'Tags will be stored in local storage, and can be submitted by logging in or registering on <a href="'+browser.runtime.getURL("dashboard.html")+'" target="_blank">the dashboard</a>.';
     }else{
