@@ -5,15 +5,18 @@ function match(value, pattern) {
 }
 
 (async () => {
-  const { subscriptions = ["test@web.jackys.club"] } = await browser.storage.local.get("subscriptions");
+  const { subscriptions = ["geobica@web.jackys.club"] } = await browser.storage.local.get("subscriptions");
   const { source_categorizations = {} } = await browser.storage.local.get("source_categorizations");
+  const { own_categorizations = {} } = await browser.storage.local.get("own_categorizations");
   let url_list = {};
+  console.log(own_categorizations);
   for(const name of subscriptions){
     if(name in source_categorizations){
       for(const url of Object.keys(source_categorizations[name])){
         if(source_categorizations[name][url].length>0){
           let url_to_use = "";
-          url_to_use = url;
+          url_to_use = url.replace(/\/\*$/, "");
+          console.log(url_to_use);
           if(url_to_use[0]!="*"){
             if(url_to_use[0]!="."){
               url_to_use = "."+url_to_use;
@@ -21,6 +24,22 @@ function match(value, pattern) {
             url_to_use = "*"+url_to_use;
           }
           url_list[url_to_use] = source_categorizations[name][url];
+        }
+      }
+    }
+    if(name in own_categorizations){
+      for(const url of Object.keys(own_categorizations[name])){
+        if(own_categorizations[name][url].length>0){
+          let url_to_use = "";
+          url_to_use = url.replace(/\/\*$/, "");
+          console.log(url_to_use);
+          if(url_to_use[0]!="*"){
+            if(url_to_use[0]!="."){
+              url_to_use = "."+url_to_use;
+            }
+            url_to_use = "*"+url_to_use;
+          }
+          url_list[url_to_use] = own_categorizations[name][url];
         }
       }
     }
