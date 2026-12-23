@@ -43,6 +43,31 @@ function choose_match(domain, candidates) {
 
   const current_domain = window.location.hostname;
   const chosen = new Map();
+
+  // checked to not mess with the weird "img:first-child" rule used in the CSS of geobica.com
+  const style = document.createElement("style");
+  style.textContent = `a[data-wot-square=before]::before, a[data-wot-square=after]::after {
+    all: initial !important;
+    content: "" !important;
+    position: absolute !important;
+    display: inline-block !important;
+    width: 14px !important;
+    height: 14px !important;
+    opacity: 0.4 !important;
+    pointer-events: none !important;
+    background: var(--wot-square-color) !important;
+    font: inherit !important;
+    margin-top: calc((1lh - 14px) / 2) !important;
+  }`;
+  document.documentElement.append(style);
+
+  const draw_square = (a, square_color) => {
+    if(!a.dataset.wotSquare){
+      const free = ["before", "after"].find(which => ["none", "normal"].includes(getComputedStyle(a, "::"+which).content));
+      a.dataset.wotSquare = free ?? "none";
+    }
+    a.style.setProperty("--wot-square-color", square_color);
+  };
   const color = (root) =>
       root.querySelectorAll("a[href]").forEach((a) => {
         const domain = a.hostname;
@@ -55,11 +80,11 @@ function choose_match(domain, candidates) {
         const which_match_url = chosen.get(domain);
         if(which_match_url){
           if(which_match_url.categories.includes("ai_generated_content")){
-              a.style.setProperty("color", "#ff0000", "important");
+              draw_square(a, "#ff0000");
           }else if(which_match_url.categories.includes("owner_generated_content")){
-              a.style.setProperty("color", "#00ff00", "important");
+              draw_square(a, "#00ff00");
           }else if(which_match_url.categories.includes("user_generated_content")){
-              a.style.setProperty("color", "#ffff00", "important");
+              draw_square(a, "#ffff00");
           }
         }
       });
