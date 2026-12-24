@@ -16,3 +16,9 @@ browser.runtime.onInstalled.addListener(async (details) => {
     const { source_categorizations = {} } = await browser.storage.local.get("source_categorizations");
   }
 });
+
+browser.runtime.onMessage.addListener((message, sender) => {
+    if(message.vouch_for && sender.url.startsWith("https://web.jackys.club/k/")){
+        browser.tabs.update(sender.tab.id, { url: browser.runtime.getURL("vouch.html")+"?name="+encodeURIComponent(message.vouch_for) });
+    }
+});

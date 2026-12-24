@@ -50,28 +50,9 @@ let proposed_vouch = false;
   if(window.location.hostname=="web.jackys.club"&&!proposed_vouch&&name.length>0){
     const { vouches_for = [] } = await browser.storage.local.get("vouches_for");
     if(window.location.pathname.startsWith("/k/")){
-        console.log(name==window.location.pathname.split("/")[2]+"@"+window.location.hostname);
         if(!(vouches_for.includes(window.location.pathname.split("/")[2]+"@"+window.location.hostname)||name==window.location.pathname.split("/")[2]+"@"+window.location.hostname)){
             if(await ask_for_vouch(name,window.location.pathname.split("/")[2]+"@"+window.location.hostname)){
-                const { privkey = "" } = await browser.storage.local.get("privkey");
-                const { pubkey = "" } = await browser.storage.local.get("pubkey");
-
-                const signature = document.getElementById("messagesignature");
-                signature.value = "";
-                document.getElementById("yourname").value = name.split("@")[0];
-                document.getElementById("privatekey").value = privkey;
-                document.getElementById("privatekey").dispatchEvent(new Event("input"));
-                for(let i = 0; i<150 && signature.value.length==0; i++){
-                    await new Promise(resolve => setTimeout(resolve, 100));
-                }
-                document.getElementById("privatekey").value = "";
-                if(signature.value.length>0){
-                    signature.form.querySelector("button[type=submit]").click();
-                }
-                vouches_for.push(window.location.pathname.split("/")[2]+"@"+window.location.hostname);
-                await browser.storage.local.set({ vouches_for: vouches_for });
-            }else{
-
+                browser.runtime.sendMessage({ vouch_for: window.location.pathname.split("/")[2]+"@"+window.location.hostname });
             }
         }
         proposed_vouch = true;
