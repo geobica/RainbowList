@@ -349,6 +349,8 @@ document.getElementById("registerbutton").addEventListener("click", async () => 
     privatekey.value = storageprivatekey.value;
 
     if(response.ok && usernametaken.hidden){
+        show_panel("login");
+        privkeychanged();
         const link = document.createElement("a");
         link.href = URL.createObjectURL(new Blob([storageprivatekey.value], { type: "text/plain" }));
         link.download = "privatekey_"+namefield.value+".web.jackys.club.txt";
@@ -398,4 +400,8 @@ document.getElementById("downloadtags").addEventListener("click", async () => {
         }
         link.click();
     }
+});
+document.getElementById("loginexisting").addEventListener("click", () => {
+    show_panel("login");
+    privatekey.focus();
 });
