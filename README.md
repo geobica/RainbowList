@@ -1,0 +1,5 @@
+# RainbowList (beta)
+
+RainbowList is a browser extension that marks websites by whether their content is known to be human-generated or AI-generated, so it's easier to avoid the SEO slop that fills up search results nowadays. There are millions of websites out there, so determining whether every page is legitimate is a monumental undertaking. That's why this extension also has built-in crowdsourcing features, so you can contribute your findings as you browse!
+
+To prevent bad actors from contributing fraudulent ratings, the crowdsourcing mechanic relies on a Web of Trust system. By default, the markings shown to users are those from the list curated by geobica@web.jackys.club, with the plan being to incorporate ratings contributed by users within a connected network. You will see ratings submitted by yourself and whatever users you list in the subscriptions textbox below.
