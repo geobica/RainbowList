@@ -69,6 +69,7 @@ async function privkeychanged(){
                 privatekey.value = thisprivkey;
                 await browser.storage.local.set({ pubkey: pubkey });
                 await browser.storage.local.set({ name: pubkey_to_name[pubkey] });
+                await check_who_is_vouched_for();
             }else{
                 document.getElementById("username").textContent = "Invalid key. You are not currently logged in.";
             }
@@ -234,6 +235,7 @@ document.getElementById("vouchbutton").addEventListener("click", async () => {
             throw new Error(`Request failed: ${response.status}`);
         }
         vouchstatus.innerText = "Submitted: "+content;
+        await check_who_is_vouched_for();
     }catch(error){
         vouchstatus.innerText = "Could not vouch for "+vouched+": "+error.message;
     }
@@ -385,7 +387,7 @@ document.getElementById("logout").addEventListener("click", async () => {
         await browser.storage.local.set({ own_categorizations: own_categorizations });
     }
 
-    await browser.storage.local.remove(["privkey", "pubkey", "name"]);
+    await browser.storage.local.remove(["privkey", "pubkey", "name", "vouches_for"]);
     document.getElementById("privatekey").value = "";
     document.getElementById("storageprivatekey").value = "";
     document.getElementById("storagepublickey").value = "";
@@ -419,3 +421,11 @@ document.getElementById("vouchlink").addEventListener("click", async () => {
     await navigator.clipboard.writeText(vouchlink.value);
     vouchlinkstatus.innerText = "Copied!";
 });
+async function check_who_is_vouched_for(){
+    const { name = "" } = await browser.storage.local.get("name");
+    const response = await fetch("https://web.jackys.club/api/k/"+encodeURIComponent(name.split("@")[0]));
+    if(response.ok){
+        const user = await response.json();
+        await browser.storage.local.set({ vouches_for: user.vouches_for });
+    }
+}

@@ -19,11 +19,67 @@ function choose_match(domain, candidates) {
   return leaf_patterns[0];
 }
 
+function ask_for_vouch(name,target){
+    return new Promise(resolve => {
+        const dialog = document.createElement("dialog");
+        const message = document.createElement("p");
+        const yes = document.createElement("button");
+        const no = document.createElement("button");
+
+        message.textContent = "You are logged in as "+name+"</br>Would you like to vouch for "+target+"?";
+        yes.textContent = "Yes, I know this person";
+        no.textContent = "No";
+
+        yes.addEventListener("click", () => dialog.close("yes"));
+        no.addEventListener("click", () => dialog.close("no"));
+        dialog.addEventListener("close", () => {
+            dialog.remove();
+            resolve(dialog.returnValue=="yes");
+        });
+
+        dialog.append(message, yes, no);
+        document.body.append(dialog);
+        dialog.showModal();
+    });
+}
+
+let proposed_vouch = false;
+
 (async () => {
+  const { name = "" } = await browser.storage.local.get("name");
+  if(window.location.hostname=="web.jackys.club"&&!proposed_vouch&&name.length>0){
+    const { vouches_for = [] } = await browser.storage.local.get("vouches_for");
+    if(window.location.pathname.startsWith("/k/")){
+        console.log(name==window.location.pathname.split("/")[2]+"@"+window.location.hostname);
+        if(!(vouches_for.includes(window.location.pathname.split("/")[2]+"@"+window.location.hostname)||name==window.location.pathname.split("/")[2]+"@"+window.location.hostname)){
+            if(await ask_for_vouch(name,window.location.pathname.split("/")[2]+"@"+window.location.hostname)){
+                const { privkey = "" } = await browser.storage.local.get("privkey");
+                const { pubkey = "" } = await browser.storage.local.get("pubkey");
+
+                const signature = document.getElementById("messagesignature");
+                signature.value = "";
+                document.getElementById("yourname").value = name.split("@")[0];
+                document.getElementById("privatekey").value = privkey;
+                document.getElementById("privatekey").dispatchEvent(new Event("input"));
+                for(let i = 0; i<150 && signature.value.length==0; i++){
+                    await new Promise(resolve => setTimeout(resolve, 100));
+                }
+                document.getElementById("privatekey").value = "";
+                if(signature.value.length>0){
+                    signature.form.querySelector("button[type=submit]").click();
+                }
+                vouches_for.push(window.location.pathname.split("/")[2]+"@"+window.location.hostname);
+                await browser.storage.local.set({ vouches_for: vouches_for });
+            }else{
+
+            }
+        }
+        proposed_vouch = true;
+    }
+  }
   const { subscriptions = ["geobica@web.jackys.club"] } = await browser.storage.local.get("subscriptions");
   const { source_categorizations = {} } = await browser.storage.local.get("source_categorizations");
   const { own_categorizations = {} } = await browser.storage.local.get("own_categorizations");
-  const { name: own_name = "" } = await browser.storage.local.get("name");
   const candidates = [];
   const add_candidates = (categorizations, own) => {
     for(const [url, categories] of Object.entries(categorizations)){
