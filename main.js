@@ -69,6 +69,7 @@ let proposed_vouch = false;
       }
     }
   };
+  trusted_users.push("");
   for(const subname of trusted_users){
     if(subname in own_categorizations){
       add_candidates(own_categorizations[subname], true);

@@ -302,7 +302,7 @@ document.getElementById("submittags").addEventListener("click", async () => {
 });
 
 document.getElementById("subscriptions").addEventListener("input", async (event) => {
-    const subscriptions = str.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
+    const subscriptions = event.target.value.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
     await browser.storage.local.set({ subscriptions: subscriptions });
     await update_trusted_users();
 });

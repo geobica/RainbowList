@@ -1,3 +1,5 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>textarea, input { max-width: 100%; box-sizing: border-box; }</style>
 <h2>Welcome to RainbowList! (beta)</h2>
 </br>
 </br>
@@ -80,17 +82,18 @@ Notice: As this extension is currently in beta, accounts created by people who I
     <button id="submittags" type="button">Submit Tags</button><button id="downloadtags" type="button" hidden>Download Tags as JSON</button>
 </div>
     <hr>
-<div style="display: flex; gap: 3em;">
-<div>
-    Vouch for a user
-    </br>
-    Enter the name of a user: <textarea id="userview" type="text" value="" rows="1" cols="30"></textarea>@web.jackys.club
+<div style="display: flex; flex-wrap: wrap; gap: 1em 3em;">
+    <div style="min-width: 0;">
+        Vouch for a user
+        </br>
+        Enter the name of a user: <textarea id="userview" type="text" value="" rows="1" cols="30" style="max-width: 100%; box-sizing: border-box;"></textarea>@web.jackys.club
+        </br>
+        <button id="vouchbutton" type="button" disabled>Vouch for @web.jackys.club</button>
+        <div id="vouchstatus"></div>
+    </div>
+    <div style="flex: 1 1 300px; min-width: 0; display: flex; gap: 1em; overflow-wrap: anywhere;">
+        <div style="flex: 1;">Users they vouch for<div id="vouchedusers"></div></div>
+        <div style="flex: 1;">Websites they've marked as their own<div id="ownwebsites"></div></div>
+    </div>
 </div>
-<div>Users they vouch for<div id="vouchedusers"></div></div>
-<div>Websites they've marked as their own<div id="ownwebsites"></div></div>
-    </br>
-    <button id="vouchbutton" type="button" disabled>Vouch for @web.jackys.club</button>
-    <div id="vouchstatus"></div>
-</div>
-
 <script type="module" src="dashboard.js"></script>
