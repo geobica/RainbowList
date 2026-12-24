@@ -58,7 +58,7 @@ let proposed_vouch = false;
         proposed_vouch = true;
     }
   }
-  const { subscriptions = ["geobica@web.jackys.club"] } = await browser.storage.local.get("subscriptions");
+  const { trusted_users = ["geobica@web.jackys.club"] } = await browser.storage.local.get("trusted_users");
   const { source_categorizations = {} } = await browser.storage.local.get("source_categorizations");
   const { own_categorizations = {} } = await browser.storage.local.get("own_categorizations");
   const candidates = [];
@@ -69,7 +69,7 @@ let proposed_vouch = false;
       }
     }
   };
-  for(const subname of subscriptions){
+  for(const subname of trusted_users){
     if(subname in own_categorizations){
       add_candidates(own_categorizations[subname], true);
     }

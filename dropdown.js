@@ -8,9 +8,9 @@ function sameSet(a, b){
 
 const PERSONAL_CATEGORIES = ["own_page", "known_owner"];
 
-function subscription_tags(url_being_tagged, name, subscriptions, source_categorizations){
+function subscription_tags(url_being_tagged, name, trusted_users, source_categorizations){
     const tags = new Set();
-    for(const user of subscriptions){
+    for(const user of trusted_users){
         if(user==name || !(user in source_categorizations)){
             continue;
         }
@@ -32,12 +32,12 @@ async function refresh_button(button){
     const { source_categorizations = {} } = await browser.storage.local.get("source_categorizations");
     const { own_categorizations = {} } = await browser.storage.local.get("own_categorizations");
     const { name = "" } = await browser.storage.local.get("name");
-    const { subscriptions = ["geobica@web.jackys.club"] } = await browser.storage.local.get("subscriptions");
+    const { trusted_users = ["geobica@web.jackys.club"] } = await browser.storage.local.get("trusted_users");
     const url_being_tagged = document.getElementById("url_being_tagged").value;
 
     button.style.backgroundColor = "";
     if(!(url_being_tagged in (own_categorizations[name] ?? {})) && !(url_being_tagged in (source_categorizations[name] ?? {}))){
-        if(subscription_tags(url_being_tagged, name, subscriptions, source_categorizations).includes(button.value)){
+        if(subscription_tags(url_being_tagged, name, trusted_users, source_categorizations).includes(button.value)){
             button.style.backgroundColor = "#777777";
         }
     }
@@ -110,8 +110,8 @@ document.querySelectorAll("button").forEach(async button => {
             own_categorizations[name] = {};
         }
         const url_being_tagged = document.getElementById("url_being_tagged").value;
-        const { subscriptions = ["geobica@web.jackys.club"] } = await browser.storage.local.get("subscriptions");
-        const default_tags = subscription_tags(url_being_tagged, name, subscriptions, source_categorizations);
+        const { trusted_users = ["geobica@web.jackys.club"] } = await browser.storage.local.get("trusted_users");
+        const default_tags = subscription_tags(url_being_tagged, name, trusted_users, source_categorizations);
         if(!(url_being_tagged in own_categorizations[name])){
             own_categorizations[name][url_being_tagged] = [...default_tags];
             if(name in source_categorizations){

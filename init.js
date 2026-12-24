@@ -14,6 +14,7 @@ browser.runtime.onInstalled.addListener(async (details) => {
     await update_pulled_tags();
     await browser.storage.local.set({ subscriptions: ["geobica@web.jackys.club"] });
     const { source_categorizations = {} } = await browser.storage.local.get("source_categorizations");
+    await browser.runtime.openOptionsPage();
   }
 });
 

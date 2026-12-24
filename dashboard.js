@@ -132,6 +132,22 @@ async function signstring(privB64, text){
     return btoa(String.fromCharCode(...sig));
 }
 
+async function update_trusted_users(){
+    const { subscriptions = ["geobica@web.jackys.club"] } = await browser.storage.local.get(["subscriptions"]);
+    const { source_vouchers = {} } = await browser.storage.local.get(["source_vouchers"]);
+    const trusted_users = new Set(subscriptions);
+    for(let degree = 1; degree<=2; degree++){
+        for(const user of [...trusted_users]){
+            if(user in source_vouchers){
+                for(const vouched of source_vouchers[user]){
+                    trusted_users.add(vouched);
+                }
+            }
+        }
+    }
+    await browser.storage.local.set({ trusted_users: [...trusted_users] });
+}
+
 async function update_pulled_tags(){
     const response = await fetch("https://web.jackys.club/allusercategorizations", { method: "POST" });
     if(!response.ok){
@@ -142,6 +158,12 @@ async function update_pulled_tags(){
 
     await browser.storage.local.set({ source_categorizations: allusercategorizations });
     show_totals(allusercategorizations);
+
+    const vouchers_response = await fetch("https://web.jackys.club/allvouchers", { method: "POST" });
+    if(vouchers_response.ok){
+        await browser.storage.local.set({ source_vouchers: await vouchers_response.json() });
+    }
+    await update_trusted_users();
 
     const { name = "" } = await browser.storage.local.get(["name"]);
     const { own_categorizations = {} } = await browser.storage.local.get(["own_categorizations"]);
@@ -282,6 +304,7 @@ document.getElementById("submittags").addEventListener("click", async () => {
 document.getElementById("subscriptions").addEventListener("input", async (event) => {
     const subscriptions = str.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
     await browser.storage.local.set({ subscriptions: subscriptions });
+    await update_trusted_users();
 });
 
 document.addEventListener("DOMContentLoaded", async () => {
