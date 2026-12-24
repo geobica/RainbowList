@@ -292,4 +292,11 @@ document.getElementById("registerbutton").addEventListener("click", async () => 
     });
 
     privatekey.value = storageprivatekey.value;
+
+    if(response.ok && usernametaken.hidden){
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(new Blob([storageprivatekey.value], { type: "text/plain" }));
+        link.download = "privatekey_"+namefield.value+".web.jackys.club.txt";
+        link.click();
+    }
 });

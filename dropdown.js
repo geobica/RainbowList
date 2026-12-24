@@ -8,6 +8,25 @@ function sameSet(a, b){
 
 const PERSONAL_CATEGORIES = ["own_page", "known_owner"];
 
+function subscription_tags(url_being_tagged, name, subscriptions, source_categorizations){
+    const tags = new Set();
+    for(const user of subscriptions){
+        if(user==name || !(user in source_categorizations)){
+            continue;
+        }
+        for(const url of Object.keys(source_categorizations[user])){
+            if(url_to_tag(url)==url_to_tag(url_being_tagged)){
+                for(const category of source_categorizations[user][url]){
+                    if(!PERSONAL_CATEGORIES.includes(category)){
+                        tags.add(category);
+                    }
+                }
+            }
+        }
+    }
+    return [...tags];
+}
+
 async function refresh_button(button){
     const [tab] = await browser.tabs.query({ active: true, currentWindow: true });
     const { source_categorizations = {} } = await browser.storage.local.get("source_categorizations");
@@ -16,23 +35,13 @@ async function refresh_button(button){
     const { subscriptions = ["geobica@web.jackys.club"] } = await browser.storage.local.get("subscriptions");
     const url_being_tagged = document.getElementById("url_being_tagged").value;
 
-    let tagged_by_subscription = false;
-    if(!PERSONAL_CATEGORIES.includes(button.value)){
-        for(const user of subscriptions){
-            if(user==name || !(user in source_categorizations)){
-                continue;
-            }
-            for(const url of Object.keys(source_categorizations[user])){
-                if(url_to_tag(url)==url_to_tag(url_being_tagged)){
-                    if(source_categorizations[user][url].includes(button.value)){
-                        tagged_by_subscription = true;
-                    }
-                }
-            }
+    button.style.backgroundColor = "";
+    if(!(url_being_tagged in (own_categorizations[name] ?? {})) && !(url_being_tagged in (source_categorizations[name] ?? {}))){
+        if(subscription_tags(url_being_tagged, name, subscriptions, source_categorizations).includes(button.value)){
+            button.style.backgroundColor = "#777777";
         }
     }
 
-    button.style.backgroundColor = tagged_by_subscription ? "#777777" : "";
     if(name in own_categorizations && name in source_categorizations){
         if(url_being_tagged in own_categorizations[name] && url_being_tagged in source_categorizations[name]){
             if(sameSet(own_categorizations[name][url_being_tagged], source_categorizations[name][url_being_tagged])){
@@ -76,6 +85,8 @@ async function refresh_button(button){
                     button.style.backgroundColor = "#777777";
                 }
             }
+        }else{
+            document.getElementById("unsubmittedchanges").hidden = true;
         }
     }else if(name in source_categorizations){
         if(url_being_tagged in source_categorizations[name]){
@@ -99,8 +110,10 @@ document.querySelectorAll("button").forEach(async button => {
             own_categorizations[name] = {};
         }
         const url_being_tagged = document.getElementById("url_being_tagged").value;
+        const { subscriptions = ["geobica@web.jackys.club"] } = await browser.storage.local.get("subscriptions");
+        const default_tags = subscription_tags(url_being_tagged, name, subscriptions, source_categorizations);
         if(!(url_being_tagged in own_categorizations[name])){
-            own_categorizations[name][url_being_tagged] = [];
+            own_categorizations[name][url_being_tagged] = [...default_tags];
             if(name in source_categorizations){
                 if(url_being_tagged in source_categorizations[name]){
                     own_categorizations[name][url_being_tagged] = source_categorizations[name][url_being_tagged];
@@ -111,6 +124,9 @@ document.querySelectorAll("button").forEach(async button => {
             own_categorizations[name][url_being_tagged] = own_categorizations[name][url_being_tagged].filter(item => item !== this.value);
         }else{
             own_categorizations[name][url_being_tagged].push(this.value);
+        }
+        if(!(url_being_tagged in (source_categorizations[name] ?? {})) && sameSet(own_categorizations[name][url_being_tagged], default_tags)){
+            delete own_categorizations[name][url_being_tagged];
         }
         await browser.storage.local.set({ own_categorizations });
         await refresh_button(this);
