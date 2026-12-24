@@ -55,7 +55,7 @@ async function privkeychanged(){
             }
             await browser.storage.local.set({ own_categorizations: own_categorizations });
 
-            document.getElementById("username").innerHTML = "Logged in as: "+pubkey_to_name[pubkey];
+            document.getElementById("username").textContent = "Logged in as: "+pubkey_to_name[pubkey];
             await browser.storage.local.set({ privkey: privkey });
             await browser.storage.local.set({ pubkey: pubkey });
             await browser.storage.local.set({ name: pubkey_to_name[pubkey] });
@@ -237,8 +237,11 @@ document.getElementById("subscriptions").addEventListener("input", async (event)
 
 document.addEventListener("DOMContentLoaded", async () => {
     const { privkey = "" } = await browser.storage.local.get("privkey");
-    document.getElementById("privatekey").innerHTML = privkey;
-    document.getElementById("subscriptions").innerHTML
+    if(privkey.length>0){
+        document.getElementById("privatekey").value = privkey;
+    }
+    const { subscriptions = ["geobica@web.jackys.club"] } = await browser.storage.local.get("subscriptions");
+    document.getElementById("subscriptions").value = subscriptions.join("\n");
     await privkeychanged();
     await update_pulled_tags();
 });

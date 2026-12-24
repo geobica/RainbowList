@@ -155,10 +155,16 @@ document.addEventListener("DOMContentLoaded", async () => {
     const [tab] = await browser.tabs.query({ active: true, currentWindow: true });
     document.getElementById("url_being_tagged").value = url_to_tag(new URL(tab.url).hostname);
     document.querySelectorAll("button").forEach(button => refresh_button(button));
+
+    const link = document.createElement("a");
+    link.href = browser.runtime.getURL("dashboard.html");
+    link.target = "_blank";
+    link.textContent = "the dashboard";
+    const area = document.getElementById("taggingasnamearea");
     if(name.length==0){
-        document.getElementById("taggingasnamearea").innerHTML = 'Tags will be stored in local storage, and can be submitted by logging in or registering on <a href="'+browser.runtime.getURL("dashboard.html")+'" target="_blank">the dashboard</a>.';
+        area.replaceChildren("Tags will be stored in local storage, and can be submitted by logging in or registering on ", link, ".");
     }else{
-        document.getElementById("taggingasnamearea").innerHTML = 'Tagging as '+name+'. You can submit your tags through <a href="'+browser.runtime.getURL("dashboard.html")+'" target="_blank">the dashboard</a>.'
+        area.replaceChildren("Tagging as "+name+". You can submit your tags through ", link, ".");
     }
 });
 
