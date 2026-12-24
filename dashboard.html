@@ -55,7 +55,12 @@ Notice: As this extension is currently in beta, accounts created by people who I
     <div id="username">
         You are not currently logged in.
     </div><button id="logout" type="button" disabled>Log Out</button>
-
+    <div id="vouchlinksection" hidden>
+        <label for="vouchlink">Send this link to the person who told you about this extension so they can vouch for you!</label>
+        </br>
+        <input id="vouchlink" type="text" size="50" readonly>
+        <span id="vouchlinkstatus">Click to copy</span>
+    </div>
     <dialog id="logoutdialog">
         <form method="dialog">
             <p>Have you saved your private key somewhere you won't lose it?</p>

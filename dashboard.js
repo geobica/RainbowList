@@ -61,6 +61,10 @@ async function privkeychanged(){
                 document.getElementById("username").textContent = "Logged in as: "+pubkey_to_name[pubkey];
                 loginsection.style.backgroundColor = "#ccffcc";
                 logout.disabled = false;
+                const [user, host] = pubkey_to_name[pubkey].split("@");
+                vouchlink.value = "https://"+host+"/k/"+user;
+                vouchlinkstatus.innerText = "Click to copy";
+                vouchlinksection.hidden = false;
                 await browser.storage.local.set({ privkey: thisprivkey });
                 privatekey.value = thisprivkey;
                 await browser.storage.local.set({ pubkey: pubkey });
@@ -294,6 +298,10 @@ document.addEventListener("DOMContentLoaded", async () => {
         document.getElementById("username").textContent = "Logged in as: "+name;
         loginsection.style.backgroundColor = "#ccffcc";
         logout.disabled = false;
+        const [user, host] = name.split("@");
+        vouchlink.value = "https://"+host+"/k/"+user;
+        vouchlinkstatus.innerText = "Click to copy";
+        vouchlinksection.hidden = false;
     }
     await update_pulled_tags();
 });
@@ -384,6 +392,7 @@ document.getElementById("logout").addEventListener("click", async () => {
     document.getElementById("username").textContent = "You are not currently logged in.";
     loginsection.style.backgroundColor = "";
     logout.disabled = true;
+    vouchlinksection.hidden = true;
 });
 document.getElementById("downloadtags").addEventListener("click", async () => {
     const { name = "" } = await browser.storage.local.get("name");
@@ -404,4 +413,9 @@ document.getElementById("downloadtags").addEventListener("click", async () => {
 document.getElementById("loginexisting").addEventListener("click", () => {
     show_panel("login");
     privatekey.focus();
+});
+document.getElementById("vouchlink").addEventListener("click", async () => {
+    vouchlink.select();
+    await navigator.clipboard.writeText(vouchlink.value);
+    vouchlinkstatus.innerText = "Copied!";
 });
