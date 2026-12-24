@@ -1,7 +1,5 @@
 import { ml_dsa87 } from "./vendor/ml-dsa.js";
 
-let privkey = "";
-let pubkey = "";
 async function publicKeyFromPrivate(privB64) {
     const b64 = (bytes) => btoa(String.fromCharCode(...bytes));
     const der = Uint8Array.from(atob(privB64), c => c.charCodeAt(0));
@@ -19,51 +17,84 @@ function sameSet(a, b){
 }
 
 async function privkeychanged(){
-    privkey = privatekey.value;
+    const { name = "" } = await browser.storage.local.get("name");
+    if(name.length>0){
+        const { privkey = "" } = await browser.storage.local.get("privkey");
+        privatekey.value = privkey;
+    }else{
+        document.getElementById("username").textContent = "Checking keys...";
+        let thisprivkey = privatekey.value;
 
-    try{
-        pubkey = await publicKeyFromPrivate(privkey);
+        try{
+            let pubkey = await publicKeyFromPrivate(thisprivkey);
 
-        const response = await fetch("https://web.jackys.club/pubkeytoname", { method: "POST" });
-        if(!response.ok){
-            throw new Error(`Request failed: ${response.status}`);
-        }
-
-        const pubkey_to_name = await response.json();
-        if(pubkey in pubkey_to_name){
-            await update_pulled_tags();
-            const { name = "" } = await browser.storage.local.get("name");
-            const { own_categorizations = {} } = await browser.storage.local.get("own_categorizations");
-            const { source_categorizations = {} } = await browser.storage.local.get("source_categorizations");
-            if(!(pubkey_to_name[pubkey] in own_categorizations)){
-                own_categorizations[pubkey_to_name[pubkey]] = {};
+            const response = await fetch("https://web.jackys.club/pubkeytoname", { method: "POST" });
+            if(!response.ok){
+                throw new Error(`Request failed: ${response.status}`);
             }
-            if(name.length==0){
-                if(name in own_categorizations){
-                    for(const url of Object.keys(own_categorizations[name])){
-                        if(pubkey_to_name[pubkey] in source_categorizations){
-                            if(!(url in source_categorizations[pubkey_to_name[pubkey]])){
-                                own_categorizations[pubkey_to_name[pubkey]][url] = own_categorizations[name][url];
-                            }else if(!sameSet(source_categorizations[pubkey_to_name[pubkey]][url],own_categorizations[name][url])){
+
+            const pubkey_to_name = await response.json();
+            if(pubkey in pubkey_to_name){
+                await update_pulled_tags();
+                const { own_categorizations = {} } = await browser.storage.local.get("own_categorizations");
+                const { source_categorizations = {} } = await browser.storage.local.get("source_categorizations");
+                if(!(pubkey_to_name[pubkey] in own_categorizations)){
+                    own_categorizations[pubkey_to_name[pubkey]] = {};
+                }
+                if(name.length==0){
+                    if(name in own_categorizations){
+                        for(const url of Object.keys(own_categorizations[name])){
+                            if(pubkey_to_name[pubkey] in source_categorizations){
+                                if(!(url in source_categorizations[pubkey_to_name[pubkey]])){
+                                    own_categorizations[pubkey_to_name[pubkey]][url] = own_categorizations[name][url];
+                                }else if(!sameSet(source_categorizations[pubkey_to_name[pubkey]][url],own_categorizations[name][url])){
+                                    own_categorizations[pubkey_to_name[pubkey]][url] = own_categorizations[name][url];
+                                }
+                            }else{
                                 own_categorizations[pubkey_to_name[pubkey]][url] = own_categorizations[name][url];
                             }
-                        }else{
-                            own_categorizations[pubkey_to_name[pubkey]][url] = own_categorizations[name][url];
                         }
                     }
                 }
-            }
-            await browser.storage.local.set({ own_categorizations: own_categorizations });
+                await browser.storage.local.set({ own_categorizations: own_categorizations });
 
-            document.getElementById("username").textContent = "Logged in as: "+pubkey_to_name[pubkey];
-            await browser.storage.local.set({ privkey: privkey });
-            await browser.storage.local.set({ pubkey: pubkey });
-            await browser.storage.local.set({ name: pubkey_to_name[pubkey] });
+                document.getElementById("username").textContent = "Logged in as: "+pubkey_to_name[pubkey];
+                loginsection.style.backgroundColor = "#ccffcc";
+                logout.disabled = false;
+                await browser.storage.local.set({ privkey: thisprivkey });
+                privatekey.value = thisprivkey;
+                await browser.storage.local.set({ pubkey: pubkey });
+                await browser.storage.local.set({ name: pubkey_to_name[pubkey] });
+            }else{
+                document.getElementById("username").textContent = "Invalid key. You are not currently logged in.";
+            }
+        }catch(error){
+            console.log(error.message);
+            document.getElementById("username").textContent = "Invalid key. You are not currently logged in.";
         }
-    }catch(error){
-        console.log(error.message);
     }
 }
+
+function show_panel(panel){
+    if(panel=="login"){
+        registertogglebutton.style.backgroundColor = "";
+        logintogglebutton.style.backgroundColor = "#777777";
+        registersection.style.visibility = "hidden";
+        loginsection.style.visibility = "visible";
+    }else{
+        registertogglebutton.style.backgroundColor = "#777777";
+        logintogglebutton.style.backgroundColor = "";
+        registersection.style.visibility = "visible";
+        loginsection.style.visibility = "hidden";
+    }
+}
+
+document.getElementById("registertogglebutton").addEventListener("click", async () => {
+    show_panel("register");
+});
+document.getElementById("logintogglebutton").addEventListener("click", async () => {
+    show_panel("login");
+});
 
 document.getElementById("privatekey").addEventListener("input", async (event) => {
     await privkeychanged();
@@ -106,6 +137,18 @@ async function update_pulled_tags(){
 
     await browser.storage.local.set({ source_categorizations: allusercategorizations });
     show_totals(allusercategorizations);
+
+    const { name = "" } = await browser.storage.local.get(["name"]);
+    const { own_categorizations = {} } = await browser.storage.local.get(["own_categorizations"]);
+    if(name in allusercategorizations && name in own_categorizations){
+        const submitted = allusercategorizations[name];
+        for(const url of Object.keys(own_categorizations[name])){
+            if(url in submitted && sameSet(own_categorizations[name][url], submitted[url])){
+                delete own_categorizations[name][url];
+            }
+        }
+    }
+    await browser.storage.local.set({ own_categorizations: own_categorizations });
 }
 
 function show_totals(categorizations_by_user){
@@ -236,13 +279,22 @@ document.getElementById("subscriptions").addEventListener("input", async (event)
 });
 
 document.addEventListener("DOMContentLoaded", async () => {
+    const { name = "" } = await browser.storage.local.get("name");
     const { privkey = "" } = await browser.storage.local.get("privkey");
+    const { pubkey = "" } = await browser.storage.local.get("pubkey");
     if(privkey.length>0){
-        document.getElementById("privatekey").value = privkey;
+        show_panel("login");
+        privatekey.value = privkey;
+    }else{
+        show_panel("register");
     }
     const { subscriptions = ["geobica@web.jackys.club"] } = await browser.storage.local.get("subscriptions");
     document.getElementById("subscriptions").value = subscriptions.join("\n");
-    await privkeychanged();
+    if(name.length>0){
+        document.getElementById("username").textContent = "Logged in as: "+name;
+        loginsection.style.backgroundColor = "#ccffcc";
+        logout.disabled = false;
+    }
     await update_pulled_tags();
 });
 
@@ -300,6 +352,50 @@ document.getElementById("registerbutton").addEventListener("click", async () => 
         const link = document.createElement("a");
         link.href = URL.createObjectURL(new Blob([storageprivatekey.value], { type: "text/plain" }));
         link.download = "privatekey_"+namefield.value+".web.jackys.club.txt";
+        link.click();
+    }
+});
+document.getElementById("logout").addEventListener("click", async () => {
+    const dialog = document.getElementById("logoutdialog");
+    dialog.returnValue = ""; // the default is "Not yet", in case it gets closed some other way
+    dialog.showModal();
+    await new Promise(resolve => dialog.addEventListener("close", resolve, { once: true }));
+    if(dialog.returnValue!="yes"){
+        return;
+    }
+
+    const { name = "" } = await browser.storage.local.get("name");
+    const { own_categorizations = {} } = await browser.storage.local.get("own_categorizations");
+    const { source_categorizations = {} } = await browser.storage.local.get("source_categorizations");
+    if(name.length>0){
+        if(name in own_categorizations){
+            own_categorizations[""] = own_categorizations[name];
+            delete own_categorizations[name];
+        }
+        await browser.storage.local.set({ own_categorizations: own_categorizations });
+    }
+
+    await browser.storage.local.remove(["privkey", "pubkey", "name"]);
+    document.getElementById("privatekey").value = "";
+    document.getElementById("storageprivatekey").value = "";
+    document.getElementById("storagepublickey").value = "";
+    document.getElementById("username").textContent = "You are not currently logged in.";
+    loginsection.style.backgroundColor = "";
+    logout.disabled = true;
+});
+document.getElementById("downloadtags").addEventListener("click", async () => {
+    const { name = "" } = await browser.storage.local.get("name");
+    const { own_categorizations = {} } = await browser.storage.local.get("own_categorizations");
+    const { source_categorizations = {} } = await browser.storage.local.get("source_categorizations");
+
+    if(name in own_categorizations){
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(new Blob([JSON.stringify(own_categorizations[name], null, 2)], { type: "application/json" }));
+        if(name.length>0){
+            link.download = "localtags_"+name.split("@")[0]+"."+name.split("@")[1]+".json";
+        }else{
+            link.download = "localtags_loggedout.json";
+        }
         link.click();
     }
 });

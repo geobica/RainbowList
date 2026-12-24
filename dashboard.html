@@ -15,8 +15,21 @@ To prevent bad actors from contributing fraudulent ratings, the crowdsourcing me
 <textarea id="subscriptions" type="text" value="" rows="3" cols="100">geobica@web.jackys.club</textarea>
 </div>
     <hr>
-<div style="display: flex;">
-<div style="flex: 1; min-width: 0; text-align: center;" id="registersection">
+<style>
+    #accountpanels {
+        display: grid;
+        text-align: center;
+    }
+    #registersection, #loginsection {
+        grid-area: 1 / 1;
+        min-width: 0;
+    }
+</style>
+<div style="text-align: center; margin: 1em;">
+    <button id="registertogglebutton" type="button">Register Tab</button><button id="logintogglebutton" type="button">Login Tab</button>
+</div>
+<div id="accountpanels">
+<div id="registersection">
     <h2>Register</h2>
 Pick a username to register: <textarea id="namefield" type="text" value="" rows="1" cols="30"></textarea>@web.jackys.club
 <button id="registerbutton" type="button">Get Keys and Register Name</button>
@@ -30,8 +43,7 @@ Pick a username to register: <textarea id="namefield" type="text" value="" rows=
 <textarea id="postablemessage" type="text" value="" rows="3" cols="100" hidden></textarea>
 Notice: As this extension is currently in beta, accounts created by people who I am not able to verify the identity of may be deleted later.
 </div>
-<hr style="margin: 0 1em;">
-<div style="flex: 1; min-width: 0; text-align: center;" id="loginsection">
+<div id="loginsection" style="visibility: hidden;">
     <h2>Login</h2>
 <!--    Eventually, you will be able to login by uploading your key.-->
 <!--    </br>-->
@@ -42,7 +54,15 @@ Notice: As this extension is currently in beta, accounts created by people who I
     <textarea id="privatekey" type="text" value="" rows="1" cols="80" style="max-width: 90%; box-sizing: border-box;"></textarea>
     <div id="username">
         You are not currently logged in.
-    </div>
+    </div><button id="logout" type="button" disabled>Log Out</button>
+
+    <dialog id="logoutdialog">
+        <form method="dialog">
+            <p>Have you saved your private key somewhere you won't lose it?</p>
+            <button value="no">Not yet</button>
+            <button value="yes">Yes, log me out</button>
+        </form>
+    </dialog>
 </div>
 </div>
     <hr>
@@ -52,7 +72,7 @@ Notice: As this extension is currently in beta, accounts created by people who I
     </br>
     To upload the URLs you've tagged locally, press this:
     </br>
-    <button id="submittags" type="button">Submit Tags</button>
+    <button id="submittags" type="button">Submit Tags</button><button id="downloadtags" type="button" hidden>Download Tags as JSON</button>
 </div>
     <hr>
 <div style="display: flex; gap: 3em;">

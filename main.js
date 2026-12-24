@@ -32,12 +32,12 @@ function choose_match(domain, candidates) {
       }
     }
   };
-  for(const name of subscriptions){
-    if(name in own_categorizations){
-      add_candidates(own_categorizations[name], true);
+  for(const subname of subscriptions){
+    if(subname in own_categorizations){
+      add_candidates(own_categorizations[subname], true);
     }
-    if(name in source_categorizations){
-      add_candidates(source_categorizations[name], false);
+    if(subname in source_categorizations){
+      add_candidates(source_categorizations[subname], false);
     }
   }
 
