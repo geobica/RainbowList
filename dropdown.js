@@ -28,6 +28,9 @@ function subscription_tags(url_being_tagged, name, trusted_users, source_categor
 }
 
 async function refresh_button(button){
+    if(button.value=="full_url_button"){
+        return;
+    }
     const [tab] = await browser.tabs.query({ active: true, currentWindow: true });
     const { source_categorizations = {} } = await browser.storage.local.get("source_categorizations");
     const { own_categorizations = {} } = await browser.storage.local.get("own_categorizations");
