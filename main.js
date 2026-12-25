@@ -87,7 +87,7 @@ let proposed_vouch = false;
 
 (async () => {
   const { name = "" } = await browser.storage.local.get("name");
-  if(window.location.hostname=="localhost:8085"&&!proposed_vouch&&name.length>0){
+  if(window.location.hostname=="web.jackys.club"&&!proposed_vouch&&name.length>0){
     const { vouches_for = [] } = await browser.storage.local.get("vouches_for");
     if(window.location.pathname.startsWith("/k/")){
         if(!(vouches_for.includes(window.location.pathname.split("/")[2]+"@"+window.location.hostname)||name==window.location.pathname.split("/")[2]+"@"+window.location.hostname)){
@@ -98,7 +98,7 @@ let proposed_vouch = false;
         proposed_vouch = true;
     }
   }
-  const { trusted_users = ["example@localhost:8085"] } = await browser.storage.local.get("trusted_users");
+  const { trusted_users = ["geobica@web.jackys.club"] } = await browser.storage.local.get("trusted_users");
   const { source_categorizations = {} } = await browser.storage.local.get("source_categorizations");
   const { own_categorizations = {} } = await browser.storage.local.get("own_categorizations");
   const candidates = [];
@@ -122,7 +122,7 @@ let proposed_vouch = false;
   const current_domain = window.location.hostname;
   const chosen = new Map();
 
-  // checked to not mess with the weird "img:first-child" rule used in the CSS of example.com
+  // checked to not mess with the weird "img:first-child" rule used in the CSS of geobica.com
   const style = document.createElement("style");
   style.textContent = `a[data-wot-square=before]::before, a[data-wot-square=after]::after {
     all: initial !important;
