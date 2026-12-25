@@ -1,15 +1,24 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<style>textarea, input { max-width: 100%; box-sizing: border-box; }</style>
+<style>
+    textarea, input { max-width: 100%; box-sizing: border-box; }
+    .catbutton{
+        width: 180px;
+        cursor:pointer;
+    }
+</style>
 <p id="taggingasnamearea"></p>
-<textarea id="url_being_tagged" type="text" value="" rows="1" cols="80"></textarea>
+<textarea id="url_being_tagged" type="text" value="" rows="1" cols="60"></textarea><button id="fullurlbutton" title="Content on this page was primarily AI generated." value="full_url_button">Use full URL</button>
 </br>
-<button id="cat1" value="owner_generated_content">Owner-Generated Content</button>
-<button id="cat2" value="user_generated_content">User-Generated Content</button>
-<button id="cat3" value="ai_generated_content">AI-Generated Content</button>
-<button id="cat4" value="individual_owner">Individual Owner</button>
-<button id="cat5" value="organization_owner">Organization Owner</button>
-<button id="cat6" value="anonymous_owner">Anonymous Owner</button>
-<button id="cat7" value="own_page">Own Page</button>
-<button id="cat8" value="known_owner">Known Owner</button>
+<button id="cat1" class="catbutton" title="Content on this page was primarily AI generated." value="ai_generated_content">AI-Generated Content</button>
+<button id="cat2" class="catbutton" title="Content on this page was primarily created by the owner of the page." value="owner_generated_content">Owner-Generated Content</button>
+<button id="cat3" class="catbutton" title="Content on this page can primarily be created or edited by site visitors." value="user_generated_content">User-Generated Content</button>
+</br>
+<button id="cat4" class="catbutton" title="The owner of this page is anonymous." value="anonymous_owner">Anonymous Owner</button>
+<button id="cat5" class="catbutton" title="This page is owned or operated by one or a small number of people." value="individual_owner">Individual Owner</button>
+<button id="cat6" class="catbutton" title="This page is owned or operated by an organization or large group of people." value="organization_owner">Organization Owner</button>
+</br>
+<button id="cat7" class="catbutton" title="The categorization of this page is nuanced." value="nuanced">Nuanced</button>
+<button id="cat8" class="catbutton" title="This page is owned or operated by you, the logged in user." value="own_page">Own Page</button>
+<button id="cat9" class="catbutton" title="This page is owned or operated by someone that you, the logged in user, personally know." value="known_owner">Known Owner</button>
 <script src="dropdown.js"></script>
 <p id="unsubmittedchanges">You have unsubmitted changes.</p>

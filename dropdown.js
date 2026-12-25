@@ -35,10 +35,20 @@ async function refresh_button(button){
     const { trusted_users = ["geobica@web.jackys.club"] } = await browser.storage.local.get("trusted_users");
     const url_being_tagged = document.getElementById("url_being_tagged").value;
 
-    button.style.backgroundColor = "";
+    const color_dict = {"ai_generated_content":["#ff7777","#aa4444"],
+                        "owner_generated_content":["#7777ff","#4444aa"],
+                        "user_generated_content":["#77ff77","#44aa44"],
+                        "anonymous_owner":["#ffcc77","#aa7744"],
+                        "individual_owner":["#77ffff","#44aaaa"],
+                        "organization_owner":["#cc77ff","#7744aa"],
+                        "nuanced":["#ffff77","#aaaa44"],
+                        "own_page":["#cccccc","#777777"],
+                        "known_owner":["#cccccc","#777777"]};
+
+    button.style.backgroundColor = color_dict[button.value][0];
     if(!(url_being_tagged in (own_categorizations[name] ?? {})) && !(url_being_tagged in (source_categorizations[name] ?? {}))){
         if(subscription_tags(url_being_tagged, name, trusted_users, source_categorizations).includes(button.value)){
-            button.style.backgroundColor = "#777777";
+            button.style.backgroundColor = color_dict[button.value][1];
         }
     }
 
@@ -48,12 +58,12 @@ async function refresh_button(button){
                 document.getElementById("unsubmittedchanges").hidden = true;
                 delete own_categorizations[name].url_being_tagged;
                 if(source_categorizations[name][url_being_tagged].includes(button.value)){
-                    button.style.backgroundColor = "#777777";
+                    button.style.backgroundColor = color_dict[button.value][1];
                 }
             }else{
                 document.getElementById("unsubmittedchanges").hidden = false;
                 if(own_categorizations[name][url_being_tagged].includes(button.value)){
-                    button.style.backgroundColor = "#777777";
+                    button.style.backgroundColor = color_dict[button.value][1];
                 }
             }
         }else if(url_being_tagged in own_categorizations[name]){
@@ -63,13 +73,13 @@ async function refresh_button(button){
             }else{
                 document.getElementById("unsubmittedchanges").hidden = false;
                 if(own_categorizations[name][url_being_tagged].includes(button.value)){
-                    button.style.backgroundColor = "#777777";
+                    button.style.backgroundColor = color_dict[button.value][1];
                 }
             }
         }else if(url_being_tagged in source_categorizations[name]){
             document.getElementById("unsubmittedchanges").hidden = true;
             if(source_categorizations[name][url_being_tagged].includes(button.value)){
-                button.style.backgroundColor = "#777777";
+                button.style.backgroundColor = color_dict[button.value][1];
             }
         }else{
             document.getElementById("unsubmittedchanges").hidden = true;
@@ -82,7 +92,7 @@ async function refresh_button(button){
             }else{
                 document.getElementById("unsubmittedchanges").hidden = false;
                 if(own_categorizations[name][url_being_tagged].includes(button.value)){
-                    button.style.backgroundColor = "#777777";
+                    button.style.backgroundColor = color_dict[button.value][1];
                 }
             }
         }else{
@@ -92,7 +102,7 @@ async function refresh_button(button){
         if(url_being_tagged in source_categorizations[name]){
             document.getElementById("unsubmittedchanges").hidden = true;
             if(source_categorizations[name][url_being_tagged].includes(button.value)){
-                button.style.backgroundColor = "#777777";
+                button.style.backgroundColor = color_dict[button.value][1];
             }
         }
     }else{
@@ -102,6 +112,23 @@ async function refresh_button(button){
 
 document.querySelectorAll("button").forEach(async button => {
     button.addEventListener("click", async function() {
+        if(button.value=="full_url_button"){
+            const [tab] = await browser.tabs.query({ active: true, currentWindow: true });
+            const a = new URL(tab.url);
+            const full_url = "*."+a.hostname+a.pathname+a.search;
+            const domain_path = full_url.split("/")[0];
+            let domain_after = full_url.split("/").slice(1).join("/");
+            if(!domain_after.includes("?")){ // because of youtube links and the like
+                domain_after = domain_after+"/*";
+            }
+            document.getElementById("url_being_tagged").value = domain_path+"/"+domain_after;
+            document.querySelectorAll("button").forEach(b => {
+                if(b.value!=button.value){
+                    refresh_button(b)
+                }
+            });
+            return;
+        }
         const [tab] = await browser.tabs.query({ active: true, currentWindow: true });
         const { source_categorizations = {} } = await browser.storage.local.get("source_categorizations");
         const { own_categorizations = {} } = await browser.storage.local.get("own_categorizations");
@@ -173,7 +200,12 @@ function choose_match(url, candidates){
   let matching_patterns = [];
   for(const c of candidates){
     const path_pattern = c.pattern.split("/")[0];
-    const after_pattern = c.pattern.split("/").slice(1).join("/");
+    let after_pattern = c.pattern.split("/").slice(1).join("/");
+    if(!after_pattern.includes("?")){ // needed if someone submits a pattern without a trailing slash
+      if(!after_pattern.endsWith("*")){
+        after_pattern = after_pattern+"/";
+      }
+    }
     if(match(domain_path,path_pattern)&&match(domain_after,after_pattern)){
       matching_patterns.push(c);
     }

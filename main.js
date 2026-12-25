@@ -21,7 +21,12 @@ function choose_match(url, candidates){
   let matching_patterns = [];
   for(const c of candidates){
     const path_pattern = c.pattern.split("/")[0];
-    const after_pattern = c.pattern.split("/").slice(1).join("/");
+    let after_pattern = c.pattern.split("/").slice(1).join("/");
+    if(!after_pattern.includes("?")){ // needed if someone submits a pattern without a trailing slash
+      if(!after_pattern.endsWith("*")){
+        after_pattern = after_pattern+"/";
+      }
+    }
     if(match(domain_path,path_pattern)&&match(domain_after,after_pattern)){
       matching_patterns.push(c);
     }
@@ -156,9 +161,9 @@ let proposed_vouch = false;
           if(which_match_url.categories.includes("ai_generated_content")){
               draw_square(a, "#ff0000");
           }else if(which_match_url.categories.includes("owner_generated_content")){
-              draw_square(a, "#00ff00");
+              draw_square(a, "#0000ff");
           }else if(which_match_url.categories.includes("user_generated_content")){
-              draw_square(a, "#ffff00");
+              draw_square(a, "#00ff00");
           }
         }
       });
