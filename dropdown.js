@@ -150,10 +150,74 @@ function url_to_tag(url){
   return url_to_use;
 }
 
+function match(value, pattern){
+  const escaped = pattern.replace(/[.+^${}()|[\]\\?]/g, "\\$&");
+  const regex = new RegExp(`^${escaped.replace(/\*/g, ".*")}$`);
+  return regex.test(value)||regex.test(value.split("?")[0]);
+}
+
+function normalize(url){
+  if(url[0]!="*"){
+    url = (url[0]=="." ? "*" : "*.")+url;
+  }
+  return url.includes("/") ? url : url+"/*";
+}
+
+function choose_match(url, candidates){
+  const full_url = "."+url;
+  const domain_path = full_url.split("/")[0];
+  let domain_after = full_url.split("/").slice(1).join("/");
+  if(!domain_after.includes("?")){ // because of youtube links and the like
+    domain_after = domain_after+"/";
+  }
+  let matching_patterns = [];
+  for(const c of candidates){
+    const path_pattern = c.pattern.split("/")[0];
+    const after_pattern = c.pattern.split("/").slice(1).join("/");
+    if(match(domain_path,path_pattern)&&match(domain_after,after_pattern)){
+      matching_patterns.push(c);
+    }
+  }
+  const more_specific = (a, b) => match(a.pattern, b.pattern) && !match(b.pattern, a.pattern);
+  const leaf_patterns = matching_patterns.filter(a => !matching_patterns.some(b => more_specific(b, a)));
+  leaf_patterns.sort((a, b) => b.own-a.own || b.pattern.length-a.pattern.length);
+  return leaf_patterns[0];
+}
+
 document.addEventListener("DOMContentLoaded", async () => {
     const { name = "" } = await browser.storage.local.get("name");
     const [tab] = await browser.tabs.query({ active: true, currentWindow: true });
-    document.getElementById("url_being_tagged").value = url_to_tag(new URL(tab.url).hostname);
+
+    const { trusted_users = ["geobica@web.jackys.club"] } = await browser.storage.local.get("trusted_users");
+    const { source_categorizations = {} } = await browser.storage.local.get("source_categorizations");
+    const { own_categorizations = {} } = await browser.storage.local.get("own_categorizations");
+    const candidates = [];
+    const add_candidates = (categorizations, own) => {
+        for(const [url, categories] of Object.entries(categorizations)){
+            if(categories.length>0){
+                candidates.push({ pattern: normalize(url), categories: categories, own: own });
+            }
+        }
+    };
+    trusted_users.push("");
+    for(const subname of trusted_users){
+        if(subname in own_categorizations){
+            add_candidates(own_categorizations[subname], true);
+        }
+        if(subname in source_categorizations){
+            add_candidates(source_categorizations[subname], false);
+        }
+    }
+
+    const a = new URL(tab.url);
+    const full_url = a.hostname+a.pathname+a.search;
+    const chosen_match = choose_match(normalize(full_url),candidates);
+    if(chosen_match === undefined){
+        document.getElementById("url_being_tagged").value = url_to_tag(new URL(tab.url).hostname);
+    }else{
+        document.getElementById("url_being_tagged").value = chosen_match.pattern;
+    }
+
     document.querySelectorAll("button").forEach(button => refresh_button(button));
 
     const link = document.createElement("a");

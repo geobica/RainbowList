@@ -1,23 +1,58 @@
-function match(value, pattern) {
-  const escaped = pattern.replace(/[.+^${}()|[\]\\]/g, "\\$&");
+function match(value, pattern){
+  const escaped = pattern.replace(/[.+^${}()|[\]\\?]/g, "\\$&");
   const regex = new RegExp(`^${escaped.replace(/\*/g, ".*")}$`);
-  return regex.test(value);
+  return regex.test(value)||regex.test(value.split("?")[0]);
 }
 
-function normalize(url) {
+function normalize(url){
   if(url[0]!="*"){
     url = (url[0]=="." ? "*" : "*.")+url;
   }
   return url.includes("/") ? url : url+"/*";
 }
 
-function choose_match(domain, candidates) {
-  const matching_patterns = candidates.filter(c => match("."+domain+"/", c.pattern));
+function choose_match(url, candidates){
+  const full_url = "."+url;
+  const domain_path = full_url.split("/")[0];
+  let domain_after = full_url.split("/").slice(1).join("/");
+  if(!domain_after.includes("?")){ // because of youtube links and the like
+    domain_after = domain_after+"/";
+  }
+  let matching_patterns = [];
+  for(const c of candidates){
+    const path_pattern = c.pattern.split("/")[0];
+    const after_pattern = c.pattern.split("/").slice(1).join("/");
+    if(match(domain_path,path_pattern)&&match(domain_after,after_pattern)){
+      matching_patterns.push(c);
+    }
+  }
   const more_specific = (a, b) => match(a.pattern, b.pattern) && !match(b.pattern, a.pattern);
   const leaf_patterns = matching_patterns.filter(a => !matching_patterns.some(b => more_specific(b, a)));
   leaf_patterns.sort((a, b) => b.own-a.own || b.pattern.length-a.pattern.length);
   return leaf_patterns[0];
 }
+
+//console.log("run tests:");
+//let matchables = [{ pattern: normalize("*.example.com/*"), categories: ["categories"], own: true },
+//                  { pattern: normalize("*.example.com/page/*"), categories: ["categories"], own: true },
+//                  { pattern: normalize("*.example.com/page*"), categories: ["categories"], own: true },
+//                  { pattern: normalize("*.youtube.com/watch?v=dQw4w9WgXcQ"), categories: ["categories"], own: true },
+//                  { pattern: normalize("*.youtube.com/watch?v=*"), categories: ["categories"], own: true },
+//                  { pattern: normalize("*.youtube.com/watch/*"), categories: ["categories"], own: true },
+//                  { pattern: normalize("*.news.com/?month=*&year=2011"), categories: ["categories"], own: true },
+//                  { pattern: normalize("*.news.com/?month=*&year=2011*"), categories: ["categories"], own: true },
+//                  { pattern: normalize("*.youtube.com/watch"), categories: ["categories"], own: true },];
+//console.log(choose_match("example.com",matchables));
+//console.log(choose_match("example.com/",matchables));
+//console.log(choose_match("example.com/page",matchables));
+//console.log(choose_match("example.com/page/",matchables));
+//console.log(choose_match("example.com/page/alice",matchables));
+//console.log(choose_match("virus.com/a.example.com/page/alice",matchables));
+//console.log(choose_match("www.youtube.com/watch?v=dQw4w9WgXcQ",matchables));
+//console.log(choose_match("www.youtube.com/watch?v=dQw4w9WgXcQ/",matchables));
+//console.log(choose_match("www.youtube.com/watch?v=somethingelse",matchables));
+//console.log(choose_match("news.com/?month=01&year=2011",matchables));
+//console.log(choose_match("news.com/?month=01&year=2011&day=02",matchables));
 
 function ask_for_vouch(name,target){
     return new Promise(resolve => {
@@ -47,7 +82,7 @@ let proposed_vouch = false;
 
 (async () => {
   const { name = "" } = await browser.storage.local.get("name");
-  if(window.location.hostname=="web.jackys.club"&&!proposed_vouch&&name.length>0){
+  if(window.location.hostname=="localhost:8085"&&!proposed_vouch&&name.length>0){
     const { vouches_for = [] } = await browser.storage.local.get("vouches_for");
     if(window.location.pathname.startsWith("/k/")){
         if(!(vouches_for.includes(window.location.pathname.split("/")[2]+"@"+window.location.hostname)||name==window.location.pathname.split("/")[2]+"@"+window.location.hostname)){
@@ -58,7 +93,7 @@ let proposed_vouch = false;
         proposed_vouch = true;
     }
   }
-  const { trusted_users = ["geobica@web.jackys.club"] } = await browser.storage.local.get("trusted_users");
+  const { trusted_users = ["example@localhost:8085"] } = await browser.storage.local.get("trusted_users");
   const { source_categorizations = {} } = await browser.storage.local.get("source_categorizations");
   const { own_categorizations = {} } = await browser.storage.local.get("own_categorizations");
   const candidates = [];
@@ -82,7 +117,7 @@ let proposed_vouch = false;
   const current_domain = window.location.hostname;
   const chosen = new Map();
 
-  // checked to not mess with the weird "img:first-child" rule used in the CSS of geobica.com
+  // checked to not mess with the weird "img:first-child" rule used in the CSS of example.com
   const style = document.createElement("style");
   style.textContent = `a[data-wot-square=before]::before, a[data-wot-square=after]::after {
     all: initial !important;
@@ -112,10 +147,11 @@ let proposed_vouch = false;
         if(!domain || domain==current_domain || domain.endsWith("."+current_domain)){
           return;
         }
-        if(!chosen.has(domain)){
-          chosen.set(domain, choose_match(domain, candidates));
+        const url = domain+a.pathname+a.search;
+        if(!chosen.has(url)){
+          chosen.set(url, choose_match(url, candidates));
         }
-        const which_match_url = chosen.get(domain);
+        const which_match_url = chosen.get(url);
         if(which_match_url){
           if(which_match_url.categories.includes("ai_generated_content")){
               draw_square(a, "#ff0000");
