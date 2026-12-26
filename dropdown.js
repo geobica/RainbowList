@@ -10,12 +10,13 @@ const PERSONAL_CATEGORIES = ["own_page", "known_owner"];
 
 function subscription_tags(url_being_tagged, name, trusted_users, source_categorizations){
     const tags = new Set();
+    const tag = url_to_tag(url_being_tagged);
     for(const user of trusted_users){
         if(user==name || !(user in source_categorizations)){
             continue;
         }
         for(const url of Object.keys(source_categorizations[user])){
-            if(url_to_tag(url)==url_to_tag(url_being_tagged)){
+            if(url_to_tag(url)==tag){
                 for(const category of source_categorizations[user][url]){
                     if(!PERSONAL_CATEGORIES.includes(category)){
                         tags.add(category);
@@ -27,16 +28,19 @@ function subscription_tags(url_being_tagged, name, trusted_users, source_categor
     return [...tags];
 }
 
-async function refresh_button(button){
-    if(button.value=="full_url_button"){
-        return;
-    }
-    const [tab] = await browser.tabs.query({ active: true, currentWindow: true });
-    const { source_categorizations = {} } = await browser.storage.local.get("source_categorizations");
-    const { own_categorizations = {} } = await browser.storage.local.get("own_categorizations");
-    const { name = "" } = await browser.storage.local.get("name");
-    const { trusted_users = ["geobica@web.jackys.club"] } = await browser.storage.local.get("trusted_users");
+async function refresh_buttons(){
+    const { source_categorizations = {}, own_categorizations = {}, name = "", trusted_users = ["geobica@web.jackys.club"] } =
+        await browser.storage.local.get(["source_categorizations", "own_categorizations", "name", "trusted_users"]);
     const url_being_tagged = document.getElementById("url_being_tagged").value;
+    const default_tags = subscription_tags(url_being_tagged, name, trusted_users, source_categorizations);
+    document.querySelectorAll("button").forEach(button => {
+        if(button.value!="full_url_button"){
+            refresh_button(button, url_being_tagged, name, own_categorizations, source_categorizations, default_tags);
+        }
+    });
+}
+
+function refresh_button(button, url_being_tagged, name, own_categorizations, source_categorizations, default_tags){
 
     const color_dict = {"ai_generated_content":["#ff5252","#953030"],
                         "owner_generated_content":["#6a7afe","#3e4794"],
@@ -50,7 +54,7 @@ async function refresh_button(button){
 
     button.style.backgroundColor = color_dict[button.value][0];
     if(!(url_being_tagged in (own_categorizations[name] ?? {})) && !(url_being_tagged in (source_categorizations[name] ?? {}))){
-        if(subscription_tags(url_being_tagged, name, trusted_users, source_categorizations).includes(button.value)){
+        if(default_tags.includes(button.value)){
             button.style.backgroundColor = color_dict[button.value][1];
         }
     }
@@ -125,14 +129,9 @@ document.querySelectorAll("button").forEach(async button => {
                 domain_after = domain_after+"/*";
             }
             document.getElementById("url_being_tagged").value = domain_path+"/"+domain_after;
-            document.querySelectorAll("button").forEach(b => {
-                if(b.value!=button.value){
-                    refresh_button(b)
-                }
-            });
+            await refresh_buttons();
             return;
         }
-        const [tab] = await browser.tabs.query({ active: true, currentWindow: true });
         const { source_categorizations = {} } = await browser.storage.local.get("source_categorizations");
         const { own_categorizations = {} } = await browser.storage.local.get("own_categorizations");
         const { name = "" } = await browser.storage.local.get("name");
@@ -159,9 +158,8 @@ document.querySelectorAll("button").forEach(async button => {
             delete own_categorizations[name][url_being_tagged];
         }
         await browser.storage.local.set({ own_categorizations });
-        await refresh_button(this);
+        await refresh_buttons();
     });
-    await refresh_button(button);
 });
 
 function url_to_tag(url){
@@ -197,15 +195,15 @@ function choose_match(url, candidates){
   const full_url = "."+url;
   const domain_path = full_url.split("/")[0];
   let domain_after = full_url.split("/").slice(1).join("/");
-  if(!domain_after.includes("?")){ // because of youtube links and the like
+  if(!domain_after.includes("?") && !domain_after.endsWith("/")){ // because of youtube links and the like
     domain_after = domain_after+"/";
   }
   let matching_patterns = [];
   for(const c of candidates){
-    const path_pattern = c.pattern.split("/")[0];
+    const path_pattern = c.path_pattern;
     let after_pattern = c.pattern.split("/").slice(1).join("/");
     if(!after_pattern.includes("?")){ // needed if someone submits a pattern without a trailing slash
-      if(!after_pattern.endsWith("*")){
+      if(!after_pattern.endsWith("*") && !after_pattern.endsWith("/")){
         after_pattern = after_pattern+"/";
       }
     }
@@ -235,6 +233,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         }
     };
     trusted_users.push("");
+    trusted_users.push(name);
     for(const subname of trusted_users){
         if(subname in own_categorizations){
             add_candidates(own_categorizations[subname], true);
@@ -253,7 +252,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         document.getElementById("url_being_tagged").value = chosen_match.pattern;
     }
 
-    document.querySelectorAll("button").forEach(button => refresh_button(button));
+    await refresh_buttons();
 
     const link = document.createElement("a");
     link.href = browser.runtime.getURL("dashboard.html");
@@ -268,5 +267,5 @@ document.addEventListener("DOMContentLoaded", async () => {
 });
 
 document.getElementById("url_being_tagged").addEventListener("input", async (event) => {
-    document.querySelectorAll("button").forEach(button => refresh_button(button));
+    await refresh_buttons();
 });

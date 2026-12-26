@@ -15,15 +15,15 @@ function choose_match(url, candidates){
   const full_url = "."+url;
   const domain_path = full_url.split("/")[0];
   let domain_after = full_url.split("/").slice(1).join("/");
-  if(!domain_after.includes("?")){ // because of youtube links and the like
+  if(!domain_after.includes("?") && !domain_after.endsWith("/")){ // because of youtube links and the like
     domain_after = domain_after+"/";
   }
   let matching_patterns = [];
   for(const c of candidates){
-    const path_pattern = c.pattern.split("/")[0];
+    const path_pattern = c.path_pattern;
     let after_pattern = c.pattern.split("/").slice(1).join("/");
     if(!after_pattern.includes("?")){ // needed if someone submits a pattern without a trailing slash
-      if(!after_pattern.endsWith("*")){
+      if(!after_pattern.endsWith("*") && !after_pattern.endsWith("/")){
         after_pattern = after_pattern+"/";
       }
     }
@@ -105,11 +105,13 @@ let proposed_vouch = false;
   const add_candidates = (categorizations, own) => {
     for(const [url, categories] of Object.entries(categorizations)){
       if(categories.length>0){
-        candidates.push({ pattern: normalize(url), categories: categories, own: own });
+        const pattern = normalize(url);
+        candidates.push({ pattern: pattern, path_pattern: pattern.split("/")[0], categories: categories, own: own });
       }
     }
   };
   trusted_users.push("");
+  trusted_users.push(name);
   for(const subname of trusted_users){
     if(subname in own_categorizations){
       add_candidates(own_categorizations[subname], true);
@@ -122,7 +124,7 @@ let proposed_vouch = false;
   const current_domain = window.location.hostname;
   const chosen = new Map();
 
-  // checked to not mess with the weird "img:first-child" rule used in the CSS of geobica.com
+  // checked to not mess with the weird "img:first-child" rule used in the CSS of example.com
   const style = document.createElement("style");
   style.textContent = `a[data-square=before]::before, a[data-square=after]::after {
     all: initial !important;
@@ -164,7 +166,7 @@ let proposed_vouch = false;
                       "known_owner":["#cccccc","#777777"]};
 
   const color = (root) =>
-      root.querySelectorAll("a[href]").forEach((a) => {
+      [root, ...root.querySelectorAll("a[href]")].forEach((a) => {
         const domain = a.hostname;
         if(!domain || domain==current_domain || domain.endsWith("."+current_domain)){
           return;
@@ -183,8 +185,11 @@ let proposed_vouch = false;
       });
 
   color(document);
-  new MutationObserver((ms) => ms.forEach((m) => color(m.target)))
-    .observe(document.body, { childList: true, subtree: true });
+  new MutationObserver((ms) => ms.forEach((m) => m.addedNodes.forEach((node) => {
+    if(node.nodeType==Node.ELEMENT_NODE){
+      color(node);
+    }
+  }))).observe(document.body, { childList: true, subtree: true });
 })();
 
 
