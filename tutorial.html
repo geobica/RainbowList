@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>RainbowList Tutorial</title>
+</head>
+<body>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Fira+Mono&display=swap');
+    textarea, input{
+        max-width: 100%; box-sizing: border-box;
+    }
+  .label-table {
+    width: 80%;
+    max-width: 700px;
+    table-layout: auto;
+    border-collapse: collapse;
+    border: 1px solid #000;
+  }
+  .label-table td {
+    border: 1px solid #000;
+    padding: 4px 8px;
+  }
+.label-table .label {
+  width: 1%;
+  white-space: nowrap;
+  font-family: 'Fira Mono', monospace;
+}
+</style>
+RainbowList marks links based on whether they've been marked as legitimate or slop:
+</br>
+</br>
+<img src="/search_sample.png" title="From a search for 'cobalt melting point'" style="max-width: 100%; height: auto;border: 1px solid #000;" />
+</br>
+</br>
+There are seven colored labels that can be assigned to links:
+</br>
+<table class="label-table">
+  <tr>
+    <td class="label" style="background-color: #ff5252;"><b>ai_generated_content</b></td>
+    <td style="background-color: #aaaaaa;text-align: end;"><!--... pages have this label--></td>
+  </tr>
+  <tr>
+    <td style="background-color: #cccccc;" colspan="2">Content on this page was primarily AI generated.</td>
+  </tr>
+</table>
+<table class="label-table">
+  <tr>
+    <td class="label" style="background-color: #6a7afe;"><b>owner_generated_content</b></td>
+    <td style="background-color: #aaaaaa;text-align: end;"><!--... pages have this label--></td>
+  </tr>
+  <tr>
+    <td style="background-color: #cccccc;" colspan="2">Content on this page was primarily created by the owner of the page.</td>
+  </tr>
+</table>
+<table class="label-table">
+  <tr>
+    <td class="label" style="background-color: #00e060;"><b>user_generated_content</b></td>
+    <td style="background-color: #aaaaaa;text-align: end;"><!--... pages have this label--></td>
+  </tr>
+  <tr>
+    <td style="background-color: #cccccc;" colspan="2">Content on this page can primarily be created or edited by site visitors.</td>
+  </tr>
+</table>
+<table class="label-table">
+  <tr>
+    <td class="label" style="background-color: #dba533;"><b>anonymous_owner</b></td>
+    <td style="background-color: #aaaaaa;text-align: end;"><!--... pages have this label--></td>
+  </tr>
+  <tr>
+    <td style="background-color: #cccccc;" colspan="2">The owner of this page is anonymous.</td>
+  </tr>
+</table>
+<table class="label-table">
+  <tr>
+    <td class="label" style="background-color: #00e0fe;"><b>individual_owner</b></td>
+    <td style="background-color: #aaaaaa;text-align: end;"><!--... pages have this label--></td>
+  </tr>
+  <tr>
+    <td style="background-color: #cccccc;" colspan="2">This page is owned or operated by one or a small number of people.</td>
+  </tr>
+</table>
+<table class="label-table">
+  <tr>
+    <td class="label" style="background-color: #eb6fff;"><b>organization_owner</b></td>
+    <td style="background-color: #aaaaaa;text-align: end;"><!--... pages have this label--></td>
+  </tr>
+  <tr>
+    <td style="background-color: #cccccc;" colspan="2">This page is owned or operated by an organization or large group of people.</td>
+  </tr>
+</table>
+<table class="label-table">
+  <tr>
+    <td class="label" style="background-color: #feff06;"><b>nuanced</b></td>
+    <td style="background-color: #aaaaaa;text-align: end;"><!--... pages have this label--></td>
+  </tr>
+  <tr>
+    <td style="background-color: #cccccc;" colspan="2">The categorization of this page is nuanced.</td>
+  </tr>
+</table>
+</br>
+</br>
+There are also two special labels that you can give that aren't shown to other people yet:
+</br>
+<table class="label-table">
+  <tr>
+    <td class="label" style="background-color: #cccccc;"><b>own_page</b></td>
+    <td style="background-color: #aaaaaa;text-align: end;"><!--... pages have this label--></td>
+  </tr>
+  <tr>
+    <td style="background-color: #cccccc;" colspan="2">This page is owned or operated by you, the logged in user.</td>
+  </tr>
+</table>
+<table class="label-table">
+  <tr>
+    <td class="label" style="background-color: #cccccc;"><b>known_owner</b></td>
+    <td style="background-color: #aaaaaa;text-align: end;"><!--... pages have this label--></td>
+  </tr>
+  <tr>
+    <td style="background-color: #cccccc;" colspan="2">This page is owned or operated by someone that you, the logged in user, personally know.</td>
+  </tr>
+</table>
+</br>
+</br>
+To add tags to a page, open the dropdown, set the path being tagged (there's a difference between "*.example.com/*" and "*.example.com/profiles/alice/*"), click the colored buttons to toggle which tags are set by your account, and submit them through <a href="/dashboard.html">the dashboard</a>. You need an account to contribute tags. The dashboard explains how to create an account.
+</body>
+</html>
