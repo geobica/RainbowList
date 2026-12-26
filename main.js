@@ -124,28 +124,45 @@ let proposed_vouch = false;
 
   // checked to not mess with the weird "img:first-child" rule used in the CSS of geobica.com
   const style = document.createElement("style");
-  style.textContent = `a[data-wot-square=before]::before, a[data-wot-square=after]::after {
+  style.textContent = `a[data-square=before]::before, a[data-square=after]::after {
     all: initial !important;
     content: "" !important;
     position: absolute !important;
     display: inline-block !important;
     width: 14px !important;
     height: 14px !important;
-    opacity: 0.4 !important;
+    opacity: 0.5 !important;
     pointer-events: none !important;
-    background: var(--wot-square-color) !important;
+    background: var(--square-color) !important;
+    box-shadow: var(--more-squares) !important;
     font: inherit !important;
     margin-top: calc((1lh - 14px) / 2) !important;
   }`;
   document.documentElement.append(style);
 
-  const draw_square = (a, square_color) => {
-    if(!a.dataset.wotSquare){
+  const draw_squares = (a, colors) => {
+    if(!a.dataset.square){
       const free = ["before", "after"].find(which => ["none", "normal"].includes(getComputedStyle(a, "::"+which).content));
-      a.dataset.wotSquare = free ?? "none";
+      a.dataset.square = free ?? "none";
     }
-    a.style.setProperty("--wot-square-color", square_color);
+    const more_squares = [];
+    for(let i = 1; i<colors.length; i++){
+      more_squares.push((i*16)+"px 0 "+colors[i]);
+    }
+    a.style.setProperty("--square-color", colors[0]);
+    a.style.setProperty("--more-squares", more_squares.join(", "));
   };
+
+  const color_dict = {"ai_generated_content":["#ff5252","#953030"],
+                      "owner_generated_content":["#6a7afe","#3e4794"],
+                      "user_generated_content":["#00e060","#008338"],
+                      "anonymous_owner":["#dba533","#80601e"],
+                      "individual_owner":["#00e0fe","#008394"],
+                      "organization_owner":["#eb6fff","#894195"],
+                      "nuanced":["#feff06","#949504"],
+                      "own_page":["#cccccc","#777777"],
+                      "known_owner":["#cccccc","#777777"]};
+
   const color = (root) =>
       root.querySelectorAll("a[href]").forEach((a) => {
         const domain = a.hostname;
@@ -158,12 +175,9 @@ let proposed_vouch = false;
         }
         const which_match_url = chosen.get(url);
         if(which_match_url){
-          if(which_match_url.categories.includes("ai_generated_content")){
-              draw_square(a, "#ff0000");
-          }else if(which_match_url.categories.includes("owner_generated_content")){
-              draw_square(a, "#0000ff");
-          }else if(which_match_url.categories.includes("user_generated_content")){
-              draw_square(a, "#00ff00");
+          const which_colors = Object.keys(color_dict).filter(c => which_match_url.categories.includes(c)).map(c => color_dict[c][0]);
+          if(which_colors.length>0){
+            draw_squares(a, which_colors);
           }
         }
       });

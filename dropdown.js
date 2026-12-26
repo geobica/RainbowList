@@ -38,13 +38,13 @@ async function refresh_button(button){
     const { trusted_users = ["geobica@web.jackys.club"] } = await browser.storage.local.get("trusted_users");
     const url_being_tagged = document.getElementById("url_being_tagged").value;
 
-    const color_dict = {"ai_generated_content":["#ff7777","#aa4444"],
-                        "owner_generated_content":["#7777ff","#4444aa"],
-                        "user_generated_content":["#77ff77","#44aa44"],
-                        "anonymous_owner":["#ffcc77","#aa7744"],
-                        "individual_owner":["#77ffff","#44aaaa"],
-                        "organization_owner":["#cc77ff","#7744aa"],
-                        "nuanced":["#ffff77","#aaaa44"],
+    const color_dict = {"ai_generated_content":["#ff5252","#953030"],
+                        "owner_generated_content":["#6a7afe","#3e4794"],
+                        "user_generated_content":["#00e060","#008338"],
+                        "anonymous_owner":["#dba533","#80601e"],
+                        "individual_owner":["#00e0fe","#008394"],
+                        "organization_owner":["#eb6fff","#894195"],
+                        "nuanced":["#feff06","#949504"],
                         "own_page":["#cccccc","#777777"],
                         "known_owner":["#cccccc","#777777"]};
 
