@@ -122,13 +122,11 @@ document.querySelectorAll("button").forEach(async button => {
         if(button.value=="full_url_button"){
             const [tab] = await browser.tabs.query({ active: true, currentWindow: true });
             const a = new URL(tab.url);
-            const full_url = "*."+a.hostname+a.pathname+a.search;
-            const domain_path = full_url.split("/")[0];
-            let domain_after = full_url.split("/").slice(1).join("/");
-            if(!domain_after.includes("?")){ // because of youtube links and the like
-                domain_after = domain_after+"/*";
+            let full_url = "*."+a.hostname.replace(/^www\./, "")+a.pathname+a.search;
+            if(a.search.length==0){ // because of youtube links and the like
+                full_url = full_url.replace(/\/+$/, "")+"/*";
             }
-            document.getElementById("url_being_tagged").value = domain_path+"/"+domain_after;
+            document.getElementById("url_being_tagged").value = full_url;
             await refresh_buttons();
             return;
         }
@@ -200,7 +198,7 @@ function choose_match(url, candidates){
   }
   let matching_patterns = [];
   for(const c of candidates){
-    const path_pattern = c.path_pattern;
+    const path_pattern = c.pattern.split("/")[0];
     let after_pattern = c.pattern.split("/").slice(1).join("/");
     if(!after_pattern.includes("?")){ // needed if someone submits a pattern without a trailing slash
       if(!after_pattern.endsWith("*") && !after_pattern.endsWith("/")){
