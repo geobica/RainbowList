@@ -3,7 +3,7 @@
   "name": "RainbowList",
   "short_name": "RainbowList",
   "icons": {"128": "icon128px.png"},
-  "version": "0.0.0",
+  "version": "0.0.1",
   "browser_specific_settings": {
     "gecko": {
       "id": "rainbowlist@web.jackys.club",
