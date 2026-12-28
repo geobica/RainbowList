@@ -124,7 +124,7 @@ let proposed_vouch = false;
   const current_domain = window.location.hostname;
   const chosen = new Map();
 
-  // checked to not mess with the weird "img:first-child" rule used in the CSS of example.com
+  // checked to not mess with the weird "img:first-child" rule used in the CSS of geobica.com
   const style = document.createElement("style");
   style.textContent = `a[data-square=before]::before, a[data-square=after]::after {
     all: initial !important;
@@ -165,7 +165,8 @@ let proposed_vouch = false;
                       "own_page":["#cccccc","#777777"],
                       "known_owner":["#cccccc","#777777"]};
 
-  const to_include = ["ai_generated_content","owner_generated_content"];
+  const { checked_boxes = {"cb_ai_generated_content":true} } = await browser.storage.local.get("checked_boxes");
+  const to_include = Object.keys(checked_boxes).filter(c => checked_boxes[c]).map(c => c.substring(3));
 
   const color = (root) =>
       [root, ...root.querySelectorAll("a[href]")].forEach((a) => {

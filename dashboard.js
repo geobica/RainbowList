@@ -105,19 +105,6 @@ document.getElementById("privatekey").addEventListener("input", async (event) =>
     await privkeychanged();
 });
 
-async function fieldchanged(){
-    namefield.value = namefield.value.replace(/[^a-zA-Z0-9_-]/g, '');
-    if(namefield.value.length==0||privatekey.value.length==0||url.value.length==0||checkedBoxes.length==0){
-        submittablemessage.value = "";
-        messagepublickey.value = "";
-        messagesignature.value = "";
-    }else{
-        submittablemessage.value = namefield.value+"@web.jackys.club marks "+url.value+" as "+Array.from(checkedBoxes, item => item.value).join(",");
-        messagepublickey.value = await publicKeyFromPrivate(privatekey.value);
-        messagesignature.value = await signstring(privatekey.value, submittablemessage.value);
-    }
-}
-
 async function signstring(privB64, text){
     const der = Uint8Array.from(atob(privB64), c => c.charCodeAt(0));
     const msg = new TextEncoder().encode(text);
@@ -308,6 +295,15 @@ document.getElementById("subscriptions").addEventListener("input", async (event)
 });
 
 document.addEventListener("DOMContentLoaded", async () => {
+    const { checked_boxes = {"cb_ai_generated_content":true} } = await browser.storage.local.get("checked_boxes");
+    for(const cb of document.getElementsByClassName("cb")){
+        if(!(cb.value in checked_boxes)){
+            checked_boxes[cb.value] = false;
+        }
+        cb.checked = checked_boxes[cb.value];
+        await browser.storage.local.set({ checked_boxes });
+    }
+
     const { name = "" } = await browser.storage.local.get("name");
     const { privkey = "" } = await browser.storage.local.get("privkey");
     const { pubkey = "" } = await browser.storage.local.get("pubkey");
@@ -451,4 +447,12 @@ async function check_who_is_vouched_for(){
         const user = await response.json();
         await browser.storage.local.set({ vouches_for: user.vouches_for });
     }
+}
+
+for(const cb of document.getElementsByClassName("cb")){
+    cb.addEventListener("click", async () => {
+        const { checked_boxes = {"cb_ai_generated_content":true} } = await browser.storage.local.get("checked_boxes");
+        checked_boxes[cb.value] = cb.checked;
+        await browser.storage.local.set({ checked_boxes });
+    });
 }
