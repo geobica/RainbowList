@@ -34,6 +34,8 @@
     "js": ["main.js"]
   }],
   "background": {
-    "scripts": ["init.js"]
-  }
+    "scripts": ["init.js"],
+    "service_worker": "init.js"
+  },
+  "minimum_chrome_version": "148"
 }
