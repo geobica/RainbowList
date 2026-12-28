@@ -13,6 +13,7 @@ As I am still waiting on Mozilla to review this extension for the Firefox add-on
 4. Go to the "This Firefox" tab
 5. Press "Load Temporary Add-on..."
 6. Select the manifest.json
+
 Once added, it will stay installed until you close Firefox, as it is only loaded as a temporary add-on.
 
 On Chrome:
