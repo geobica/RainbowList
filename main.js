@@ -165,6 +165,8 @@ let proposed_vouch = false;
                       "own_page":["#cccccc","#777777"],
                       "known_owner":["#cccccc","#777777"]};
 
+  const to_include = ["ai_generated_content","owner_generated_content"];
+
   const color = (root) =>
       [root, ...root.querySelectorAll("a[href]")].forEach((a) => {
         const domain = a.hostname;
@@ -177,7 +179,7 @@ let proposed_vouch = false;
         }
         const which_match_url = chosen.get(url);
         if(which_match_url){
-          const which_colors = Object.keys(color_dict).filter(c => which_match_url.categories.includes(c)).map(c => color_dict[c][0]);
+          const which_colors = Object.keys(color_dict).filter(c => which_match_url.categories.includes(c)).filter(c => to_include.includes(c)).map(c => color_dict[c][0]);
           if(which_colors.length>0){
             draw_squares(a, which_colors);
           }
