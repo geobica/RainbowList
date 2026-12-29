@@ -6,7 +6,7 @@ To prevent bad actors from contributing fraudulent ratings, the crowdsourcing me
 
 ## How to install:
 
-As I am still waiting on Mozilla to review this extension for the Firefox add-ons store, the way to install it on Desktop Firefox is as follows:
+The Mozilla install page is at https://addons.mozilla.org/en-US/firefox/addon/rainbowlist/, though that version is out of date, and this extension is being frequently updated at this state (as of 2026-12-29). To install the most recent version on Desktop Firefox:
 1. Download the repository from https://github.com/geobica/RainbowList/archive/refs/heads/main.zip
 2. Unzip it
 3. Visit about:debugging in Firefox (type that into the search bar)
@@ -16,12 +16,12 @@ As I am still waiting on Mozilla to review this extension for the Firefox add-on
 
 Once added, it will stay installed until you close Firefox, as it is only loaded as a temporary add-on.
 
-On Chrome:
+You can install the most recent version on Mobile Firefox by installing Firefox Nightly, though the version on the addons page should work on standard Firefox (this has not yet been tested).
+
+It has not been submitted to Google yet, so on Chrome:
 1. Download the repository from https://github.com/geobica/RainbowList/archive/refs/heads/main.zip
 2. Unzip it
 3. Visit chrome://extensions
 4. Enable the checkbox for "Developer mode"
 5. Click "Load unpacked"
 6. Select the folder which contains the manifest.json
-
-It is also possible to install it on Mobile Firefox by installing Firefox Nightly.

@@ -181,7 +181,7 @@ let proposed_vouch = false;
                 // (but also I know there's been other stackoverflow usage that isn't credited)
                 // (sorry stackoverflowers)
                 // (hehe flowers)
-                const url =  textOnly.replaceAll(" › ","/").replace(new RegExp(/^https\:\/\//, 'gm'), ``);
+                const url =  textOnly.replaceAll(" › ","/").replace(new RegExp(/^https\:\/\//, 'gm'), ``).replace(new RegExp(/^http\:\/\//, 'gm'), ``).replaceAll(" ","%20");
                 if(!chosen.has(url)){
                   chosen.set(url, choose_match(url, candidates));
                 }
