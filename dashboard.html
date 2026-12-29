@@ -65,6 +65,20 @@ Select which tags should be marked on pages:
         min-width: 0;
     }
 </style>
+
+<button id="syncbutton" type="button">Sync with Another Device</button>
+<div id="syncdialog" hidden>
+    Press "Sync with Another Device" on the other device and enter this code:
+    <p id="localsynccode">12345678</p>
+    <textarea id="remotesynccode" type="text" value="" rows="1" cols="10"></textarea>
+    <button id="donebutton" type="button">Press when done typing</button>
+</div>
+<div id="hashartdialog" hidden>
+    Is this number the same on both devices?
+    <p id="hashart_astext">12345678</p>
+    <button id="hashart_no" type="button">No</button><button id="hashart_yes" type="button">Yes</button>
+</div>
+
 <div style="text-align: center; margin: 1em;">
     <button id="registertogglebutton" type="button">Register Tab</button><button id="logintogglebutton" type="button">Login Tab</button>
 </div>

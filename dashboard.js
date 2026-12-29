@@ -456,3 +456,92 @@ for(const cb of document.getElementsByClassName("cb")){
         await browser.storage.local.set({ checked_boxes });
     });
 }
+document.getElementById("syncbutton").addEventListener("click", async () => {
+    document.getElementById("syncdialog").hidden = false;
+    const { privkey = "" } = await browser.storage.local.get("privkey");
+    let pubkey = await publicKeyFromPrivate(privkey);
+    document.getElementById("localsynccode").innerText = pubkey.substring(pubkey.length - 6);
+    document.getElementById("remotesynccode").value = "";
+    try{
+        const content = document.getElementById("localsynccode").innerText;
+        const response = await fetch("https://web.jackys.club/api/tracklocalsynccode", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                localsynccodevalue: content,
+                pubkey: pubkey,
+                signature: await signstring(privkey, content)
+            }),
+        });
+        console.log(response);
+        if(!response.ok){
+            throw new Error(`Request failed: ${response.status}`);
+        }
+    }catch(error){
+        console.log("error",error);
+
+    }
+});
+document.getElementById("remotesynccode").addEventListener("input", async (event) => {
+    console.log(document.getElementById("remotesynccode").value);
+    if(document.getElementById("remotesynccode").value.length>=6){
+        try{
+            const content = document.getElementById("remotesynccode").value;
+            const { privkey = "" } = await browser.storage.local.get("privkey");
+            let pubkey = await publicKeyFromPrivate(privkey);
+
+            const response = await fetch("https://web.jackys.club/api/checkremotesynccode", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    remotesynccodevalue: content,
+                    pubkey: pubkey,
+                    signature: await signstring(privkey, content)
+                }),
+            });
+            const response_json = await response.json();
+            console.log("response_json",response_json);
+            if(!response.ok){
+                throw new Error(`Request failed: ${response.status}`);
+            }
+            document.getElementById("syncdialog").hidden = true;
+            document.getElementById("hashartdialog").hidden = false;
+            document.getElementById("hashart_astext").innerText = response_json.hashseed;
+            console.log("hashseed",response_json.hashseed);
+        }catch(error){
+            console.log("error",error);
+        }
+    }
+});
+document.getElementById("donebutton").addEventListener("click", async () => {
+    try{
+        const content = document.getElementById("localsynccode").innerText;
+        const { privkey = "" } = await browser.storage.local.get("privkey");
+        let pubkey = await publicKeyFromPrivate(privkey);
+
+        const response = await fetch("https://web.jackys.club/api/checksynccodedone", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                localsynccodevalue: content,
+                pubkey: pubkey,
+                signature: await signstring(privkey, content)
+            }),
+        });
+        const response_json = await response.json();
+        console.log("response_json",response_json);
+        if(!response.ok){
+            throw new Error(`Request failed: ${response.status}`);
+        }
+        document.getElementById("syncdialog").hidden = true;
+        document.getElementById("hashartdialog").hidden = false;
+        document.getElementById("hashart_astext").innerText = response_json.hashseed;
+        console.log("hashseed",response_json.hashseed);
+    }catch(error){
+        console.log("error",error);
+    }
+});
+document.getElementById("hashart_yes").addEventListener("click", async () => {
+    // send the username, pfp, and private key all encrypted with the other device's public key
+    // if the API says the other device hasn't clicked yes, put "Click yes on the other device to confirm, then click yes again here."
+});
