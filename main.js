@@ -169,8 +169,31 @@ let proposed_vouch = false;
   const to_include = Object.keys(checked_boxes).filter(c => checked_boxes[c]).map(c => c.substring(3));
 
   const color = (root) =>
-      [root, ...root.querySelectorAll("a[href]")].forEach((a) => {
+      [root, ...root.querySelectorAll("a[href]"), ...root.querySelectorAll("cite")].forEach((a) => {
         const domain = a.hostname;
+        if(window.location.hostname=="www.google.com"||window.location.hostname=="google.com"){
+            if(a.tagName=="CITE"){
+                const template = document.createElement("template");
+                template.innerHTML = a.innerHTML;
+                const textOnly = template.content.textContent;
+                // https://stackoverflow.com/a/67087706 - Posted by Amulya Kashyap
+                // (this was in here when I copypasted it and it feels wrong to delete it because of the CC BY-SA)
+                // (but also I know there's been other stackoverflow usage that isn't credited)
+                // (sorry stackoverflowers)
+                // (hehe flowers)
+                const url =  textOnly.replaceAll(" › ","/").replace(new RegExp(/^https\:\/\//, 'gm'), ``).replace(new RegExp(/^http\:\/\//, 'gm'), ``).replaceAll(" ","%20");
+                if(!chosen.has(url)){
+                  chosen.set(url, choose_match(url, candidates));
+                }
+                const which_match_url = chosen.get(url);
+                if(which_match_url){
+                  const which_colors = Object.keys(color_dict).filter(c => which_match_url.categories.includes(c)).filter(c => to_include.includes(c)).map(c => color_dict[c][0]);
+                  if(which_colors.length>0){
+                    draw_squares(a.parentElement.parentElement.parentElement.parentElement.parentElement, which_colors);
+                  }
+                }
+            }
+        }
         if(!domain || domain==current_domain || domain.endsWith("."+current_domain)){
           return;
         }
