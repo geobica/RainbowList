@@ -168,31 +168,98 @@ let proposed_vouch = false;
   const { checked_boxes = {"cb_ai_generated_content":true} } = await browser.storage.local.get("checked_boxes");
   const to_include = Object.keys(checked_boxes).filter(c => checked_boxes[c]).map(c => c.substring(3));
 
-  const color = (root) =>
-      [root, ...root.querySelectorAll("a[href]")].forEach((a) => {
-        const domain = a.hostname;
-        if(!domain || domain==current_domain || domain.endsWith("."+current_domain)){
-          return;
-        }
-        const url = domain+a.pathname+a.search;
-        if(!chosen.has(url)){
-          chosen.set(url, choose_match(url, candidates));
-        }
-        const which_match_url = chosen.get(url);
-        if(which_match_url){
-          const which_colors = Object.keys(color_dict).filter(c => which_match_url.categories.includes(c)).filter(c => to_include.includes(c)).map(c => color_dict[c][0]);
-          if(which_colors.length>0){
-            draw_squares(a, which_colors);
-          }
-        }
-      });
+  if(window.location.hostname=="www.google.com"||window.location.hostname=="google.com"){
 
-  color(document);
-  new MutationObserver((ms) => ms.forEach((m) => m.addedNodes.forEach((node) => {
-    if(node.nodeType==Node.ELEMENT_NODE){
-      color(node);
-    }
-  }))).observe(document.body, { childList: true, subtree: true });
+
+      const color = (root) =>
+          [root, ...root.querySelectorAll("a[href]"), ...root.querySelectorAll("cite")].forEach((a) => {
+//            console.log(a);
+            const domain = a.hostname;
+            if(a.tagName=="CITE"){
+                console.log(a.tagName);
+                const template = document.createElement("template");
+                template.innerHTML = a.innerHTML;
+                const textOnly = template.content.textContent;
+// Source - https://stackoverflow.com/a/67087706
+// Posted by Amulya Kashyap, modified by community. See post 'Timeline' for change history
+// Retrieved 2026-12-29, License - CC BY-SA 4.0
+
+let searchString = "agencies";
+//const regEx = ;
+
+const url =  textOnly.replaceAll(" › ","/").replace(new RegExp(/^https\:\/\//, 'gm'), ``);
+//console./log(newstr);
+
+//                const url = textOnly.replaceAll(" › ","/");
+console.log(url);
+                if(!chosen.has(url)){
+                  chosen.set(url, choose_match(url, candidates));
+                }
+                console.log("check1");
+                const which_match_url = chosen.get(url);
+                console.log("check2",which_match_url);
+                if(which_match_url){
+                  const which_colors = Object.keys(color_dict).filter(c => which_match_url.categories.includes(c)).filter(c => to_include.includes(c)).map(c => color_dict[c][0]);
+                  console.log(which_colors);
+                  if(which_colors.length>0){
+                    draw_squares(a.parentElement.parentElement.parentElement.parentElement.parentElement, which_colors);
+                  }
+                }
+                console.log("check3");
+
+            }
+            if(!domain || domain==current_domain || domain.endsWith("."+current_domain)){
+              return;
+            }
+            const url = domain+a.pathname+a.search;
+            if(!chosen.has(url)){
+              chosen.set(url, choose_match(url, candidates));
+            }
+            const which_match_url = chosen.get(url);
+            if(which_match_url){
+              const which_colors = Object.keys(color_dict).filter(c => which_match_url.categories.includes(c)).filter(c => to_include.includes(c)).map(c => color_dict[c][0]);
+              if(which_colors.length>0){
+                draw_squares(a, which_colors);
+              }
+            }
+          });
+
+      color(document);
+      new MutationObserver((ms) => ms.forEach((m) => m.addedNodes.forEach((node) => {
+        if(node.nodeType==Node.ELEMENT_NODE){
+          color(node);
+        }
+      }))).observe(document.body, { childList: true, subtree: true });
+  }else{
+
+      const color = (root) =>
+          [root, ...root.querySelectorAll("a[href]")].forEach((a) => {
+            const domain = a.hostname;
+            if(!domain || domain==current_domain || domain.endsWith("."+current_domain)){
+              return;
+            }
+            const url = domain+a.pathname+a.search;
+            console.log(url);
+            if(!chosen.has(url)){
+              chosen.set(url, choose_match(url, candidates));
+            }
+            const which_match_url = chosen.get(url);
+            if(which_match_url){
+              const which_colors = Object.keys(color_dict).filter(c => which_match_url.categories.includes(c)).filter(c => to_include.includes(c)).map(c => color_dict[c][0]);
+              if(which_colors.length>0){
+                draw_squares(a, which_colors);
+              }
+            }
+          });
+
+      color(document);
+      new MutationObserver((ms) => ms.forEach((m) => m.addedNodes.forEach((node) => {
+        if(node.nodeType==Node.ELEMENT_NODE){
+          color(node);
+        }
+      }))).observe(document.body, { childList: true, subtree: true });
+
+  }
 })();
 
 
