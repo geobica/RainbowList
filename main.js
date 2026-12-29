@@ -173,15 +173,12 @@ let proposed_vouch = false;
         const domain = a.hostname;
         if(window.location.hostname=="www.google.com"||window.location.hostname=="google.com"){
             if(a.tagName=="CITE"){
-                const template = document.createElement("template");
-                template.innerHTML = a.innerHTML;
-                const textOnly = template.content.textContent;
                 // https://stackoverflow.com/a/67087706 - Posted by Amulya Kashyap
                 // (this was in here when I copypasted it and it feels wrong to delete it because of the CC BY-SA)
                 // (but also I know there's been other stackoverflow usage that isn't credited)
                 // (sorry stackoverflowers)
                 // (hehe flowers)
-                const url =  textOnly.replaceAll(" › ","/").replace(new RegExp(/^https\:\/\//, 'gm'), ``).replace(new RegExp(/^http\:\/\//, 'gm'), ``).replaceAll(" ","%20");
+                const url =  a.textContent.replaceAll(" › ","/").replace(new RegExp(/^https\:\/\//, 'gm'), ``).replace(new RegExp(/^http\:\/\//, 'gm'), ``).replaceAll(" ","%20");
                 if(!chosen.has(url)){
                   chosen.set(url, choose_match(url, candidates));
                 }
