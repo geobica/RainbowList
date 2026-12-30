@@ -296,6 +296,9 @@ document.getElementById("subscriptions").addEventListener("input", async (event)
 });
 
 document.addEventListener("DOMContentLoaded", async () => {
+    const { displayname = "" } = await browser.storage.local.get("displayname");
+    document.getElementById("displaynamefield").value = displayname;
+
     const { checked_boxes = {"cb_ai_generated_content":true} } = await browser.storage.local.get("checked_boxes");
     for(const cb of document.getElementsByClassName("cb")){
         if(!(cb.value in checked_boxes)){
@@ -585,7 +588,9 @@ document.getElementById("hashart_yes").addEventListener("click", async () => {
     const { targetkempubkey = "" } = await browser.storage.local.get("targetkempubkey");
     const { targetdsapubkey = "" } = await browser.storage.local.get("targetdsapubkey");
     const { privkey = "" } = await browser.storage.local.get("privkey");
-    const message = await encrypt_message(privkey, targetkempubkey);
+    const { displayname = "" } = await browser.storage.local.get("displayname");
+    const plaintext_message = "Display name: "+displayname+"\nPrivate key: "+privkey;
+    const message = await encrypt_message(plaintext_message, targetkempubkey);
 
     try{
         let pubkey = await publicKeyFromPrivate(privkey);
@@ -596,7 +601,7 @@ document.getElementById("hashart_yes").addEventListener("click", async () => {
             body: JSON.stringify({
                 message: message,
                 pubkey: pubkey,
-                signature: await signstring(privkey, content),
+                signature: await signstring(message, content),
                 target_mldsa_key: targetdsapubkey
             }),
         });
@@ -614,4 +619,7 @@ document.getElementById("hashart_yes").addEventListener("click", async () => {
     }catch(error){
         console.log("error",error);
     }
+});
+document.getElementById("displaynamefield").addEventListener("input", async (event) => {
+    await browser.storage.local.set({ displayname: document.getElementById("displaynamefield").value });
 });
