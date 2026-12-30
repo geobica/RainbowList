@@ -1,4 +1,5 @@
 import { ml_dsa87 } from "./vendor/ml-dsa.js";
+import { ml_kem1024 } from "./vendor/ml-kem.js";
 
 async function publicKeyFromPrivate(privB64) {
     const b64 = (bytes) => btoa(String.fromCharCode(...bytes));
@@ -329,6 +330,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
 
 async function makekeypair(){
+    // ML-DSA
     const b64 = (bytes) => btoa(String.fromCharCode(...bytes));
     try{ // firefox doesn't have this but I guess chrome does
       const k = await crypto.subtle.generateKey({name: "ML-DSA-87"}, true, ["sign", "verify"]);
@@ -341,6 +343,18 @@ async function makekeypair(){
       storagepublickey.value = b64([0x30,0x82,0x0a,0x32,0x30,0x0b,0x06,0x09,0x60,0x86,0x48,0x01,0x65,0x03,0x04,0x03,0x13,0x03,0x82,0x0a,0x21,0x00, ...pub]);
     }
     await namefieldchanged();
+}
+async function makekeypair_kem(){
+    // ML-KEM
+    const b64 = (bytes) => btoa(String.fromCharCode(...bytes));
+    let kem_privkey = 0;
+    let kem_pubkey = 0;
+      const seed = crypto.getRandomValues(new Uint8Array(64));
+      const pub = ml_kem1024.keygen(seed).publicKey;
+      kem_privkey = b64([0x30,0x54,0x02,0x01,0x00,0x30,0x0b,0x06,0x09,0x60,0x86,0x48,0x01,0x65,0x03,0x04,0x04,0x03,0x04,0x42,0x80,0x40, ...seed]);
+      kem_pubkey = b64([0x30,0x82,0x06,0x32,0x30,0x0b,0x06,0x09,0x60,0x86,0x48,0x01,0x65,0x03,0x04,0x04,0x03,0x03,0x82,0x06,0x21,0x00, ...pub]);
+    await browser.storage.local.set({ kem_privkey: kem_privkey });
+    await browser.storage.local.set({ kem_pubkey: kem_pubkey });
 }
 async function namefieldchanged(){
     namefield.value = namefield.value.replace(/[^a-zA-Z0-9_-]/g, '');
@@ -462,6 +476,13 @@ document.getElementById("syncbutton").addEventListener("click", async () => {
     let pubkey = await publicKeyFromPrivate(privkey);
     document.getElementById("localsynccode").innerText = pubkey.substring(pubkey.length - 6);
     document.getElementById("remotesynccode").value = "";
+    const { kem_privkey: kem_privkey_ = "" } = await browser.storage.local.get("kem_privkey");
+    const { kem_pubkey: kem_pubkey_ = "" } = await browser.storage.local.get("kem_pubkey");
+    if(kem_privkey_.length==0||kem_pubkey_.length==0){
+        await makekeypair_kem();
+    }
+    const { kem_privkey = "" } = await browser.storage.local.get("kem_privkey");
+    const { kem_pubkey = "" } = await browser.storage.local.get("kem_pubkey");
     try{
         const content = document.getElementById("localsynccode").innerText;
         const response = await fetch("https://web.jackys.club/api/tracklocalsynccode", {
@@ -470,20 +491,18 @@ document.getElementById("syncbutton").addEventListener("click", async () => {
             body: JSON.stringify({
                 localsynccodevalue: content,
                 pubkey: pubkey,
-                signature: await signstring(privkey, content)
+                signature: await signstring(privkey, content),
+                mlkempubkey: kem_pubkey
             }),
         });
-        console.log(response);
         if(!response.ok){
             throw new Error(`Request failed: ${response.status}`);
         }
     }catch(error){
         console.log("error",error);
-
     }
 });
 document.getElementById("remotesynccode").addEventListener("input", async (event) => {
-    console.log(document.getElementById("remotesynccode").value);
     if(document.getElementById("remotesynccode").value.length>=6){
         try{
             const content = document.getElementById("remotesynccode").value;
@@ -500,14 +519,14 @@ document.getElementById("remotesynccode").addEventListener("input", async (event
                 }),
             });
             const response_json = await response.json();
-            console.log("response_json",response_json);
             if(!response.ok){
                 throw new Error(`Request failed: ${response.status}`);
             }
             document.getElementById("syncdialog").hidden = true;
             document.getElementById("hashartdialog").hidden = false;
             document.getElementById("hashart_astext").innerText = response_json.hashseed;
-            console.log("hashseed",response_json.hashseed);
+            await browser.storage.local.set({ targetkempubkey: response_json.targetkempubkey });
+            await browser.storage.local.set({ targetdsapubkey: response_json.targetdsapubkey });
         }catch(error){
             console.log("error",error);
         }
@@ -529,19 +548,70 @@ document.getElementById("donebutton").addEventListener("click", async () => {
             }),
         });
         const response_json = await response.json();
-        console.log("response_json",response_json);
         if(!response.ok){
             throw new Error(`Request failed: ${response.status}`);
         }
         document.getElementById("syncdialog").hidden = true;
         document.getElementById("hashartdialog").hidden = false;
         document.getElementById("hashart_astext").innerText = response_json.hashseed;
-        console.log("hashseed",response_json.hashseed);
+        await browser.storage.local.set({ targetkempubkey: response_json.targetkempubkey });
+        await browser.storage.local.set({ targetdsapubkey: response_json.targetdsapubkey });
     }catch(error){
         console.log("error",error);
     }
 });
+async function encrypt_message(content, targetkempubkey){
+    const b64 = (bytes) => btoa(String.fromCharCode(...bytes));
+    const from_b64 = (text) => Uint8Array.from(atob(text), c => c.charCodeAt(0));
+    const { cipherText, sharedSecret } = ml_kem1024.encapsulate(from_b64(targetkempubkey).slice(22));
+    const key = await crypto.subtle.importKey("raw", sharedSecret, "AES-GCM", false, ["encrypt"]);
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const encrypted = await crypto.subtle.encrypt({ name: "AES-GCM", iv: iv }, key, new TextEncoder().encode(content));
+    return b64([...cipherText, ...iv, ...new Uint8Array(encrypted)]);
+}
+async function decrypt_message(message, kem_privkey){
+    const from_b64 = (text) => Uint8Array.from(atob(text), c => c.charCodeAt(0));
+    const bytes = from_b64(message);
+    const { secretKey } = ml_kem1024.keygen(from_b64(kem_privkey).slice(22));
+    const sharedSecret = ml_kem1024.decapsulate(bytes.slice(0, 1568), secretKey);
+    const key = await crypto.subtle.importKey("raw", sharedSecret, "AES-GCM", false, ["decrypt"]);
+    const text = await crypto.subtle.decrypt({ name: "AES-GCM", iv: bytes.slice(1568, 1580) }, key, bytes.slice(1580));
+    return new TextDecoder().decode(text);
+}
+
 document.getElementById("hashart_yes").addEventListener("click", async () => {
     // send the username, pfp, and private key all encrypted with the other device's public key
     // if the API says the other device hasn't clicked yes, put "Click yes on the other device to confirm, then click yes again here."
+    const { targetkempubkey = "" } = await browser.storage.local.get("targetkempubkey");
+    const { targetdsapubkey = "" } = await browser.storage.local.get("targetdsapubkey");
+    const { privkey = "" } = await browser.storage.local.get("privkey");
+    const message = await encrypt_message(privkey, targetkempubkey);
+
+    try{
+        let pubkey = await publicKeyFromPrivate(privkey);
+
+        const response = await fetch("https://web.jackys.club/api/deliveruserdata", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                message: message,
+                pubkey: pubkey,
+                signature: await signstring(privkey, content),
+                target_mldsa_key: targetdsapubkey
+            }),
+        });
+        const response_json = await response.json();
+        if(response_json.message_recieved){
+            const { kem_privkey = "" } = await browser.storage.local.get("kem_privkey");
+
+            const decrypted_message = await decrypt_message(response_json.message,kem_privkey);
+
+            // the private key from the other client
+            console.log(decrypted_message);
+        }else{
+            console.log("click again");
+        }
+    }catch(error){
+        console.log("error",error);
+    }
 });
