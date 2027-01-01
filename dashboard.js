@@ -431,6 +431,20 @@ document.getElementById("downloadtags").addEventListener("click", async () => {
         link.click();
     }
 });
+document.getElementById("downloadalltags").addEventListener("click", async () => {
+    const { name = "" } = await browser.storage.local.get("name");
+    const { own_categorizations = {} } = await browser.storage.local.get("own_categorizations");
+    const { source_categorizations = {} } = await browser.storage.local.get("source_categorizations");
+
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(new Blob([JSON.stringify(source_categorizations, null, 2)], { type: "application/json" }));
+    if(name.length>0){
+        link.download = "tags_source_categorizations."+name.split("@")[1]+".json";
+    }else{
+        link.download = "tags_source_categorizations.json";
+    }
+    link.click();
+});
 document.getElementById("loginexisting").addEventListener("click", () => {
     show_panel("login");
     privatekey.focus();

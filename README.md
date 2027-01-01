@@ -16,6 +16,8 @@ I plan to refine these categories and add more as I see fit, and depending on wh
 
 This is built in with a Web of Trust system to prevent bad actors from contributing fraudulent ratings, a choice somewhat inspired by [the recent xkcd comic about the topic](https://xkcd.com/3338/). By default, the markings shown to users are those from the list curated by geobica@web.jackys.club, with additional ratings contributed by users within a connected network. You will see ratings submitted by yourself and whatever users you list in the subscriptions textbox as set on the dashboard.
 
+The most helpful thing you can do as a casual user is marking the websites and pages that you know for sure are human authored, such as your own profiles and those of people you know or have been following for a long time.
+
 ## How to install:
 
 The Mozilla install page for v0.0.2 is at https://addons.mozilla.org/en-US/firefox/addon/rainbowlist/
