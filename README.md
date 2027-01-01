@@ -3,11 +3,13 @@
 I have been compiling a long list of websites tagged as either human-generated content, or AI-generated SEO slop, and with that I have put together this browser extension to mark those websites when they appear in search results or on social media.
 
 Below is an example showing the meaning of some colors seen in the DuckDuckGo search results for "cobalt melting point":
+
 ![How the extension looks in DuckDuckGo search results for "cobalt melting point"](resources/search_sample.png)
 
 The extension allows you to tag either websites (like `*.github.com/*` is tagged as "user_generated_content") or individual users (`*.github.com/geobica/*` is tagged as "owner_generated_content"), so social media profiles can be tagged as well based on whether they belong to bots or real people.
 
 There are seven tags used to categorize websites:
+
 ![The seven colored categories websites can be marked with](resources/categories.png)
 
 I plan to refine these categories and add more as I see fit, and depending on what would be useful for others to categorize pages based on. Because there are millions of websites out there, determining whether every page is legitimate is a monumental undertaking. To help with taht, this extension has built-in crowdsourcing features, so you can contribute your findings as you browse!
