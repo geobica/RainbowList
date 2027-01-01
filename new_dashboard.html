@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Title</title>
+</head>
+<button id="tabbutton_home">Home</button><button id="tabbutton_account">Account</button><button id="tabbutton_settings">Settings</button>
+<div id="tabbody">
+    Display name: <textarea id="displayname" type="text" value="" rows="1" cols="20"></textarea>
+    If you have an invite code, enter it here:
+    <textarea id="invitecode" type="text" value="" rows="1" cols="10"></textarea>
+    Or, if you've already made an account, enter your private key here:
+    <textarea id="privatekeyentry" type="text" value="" rows="1" cols="80"></textarea>
+    or
+    <button id="button_loginfromanotherdevice">Login from Another Device</button>
+</div>
+<div id="loggedinaccounttab" hidden>
+    <button id="button_invitecode">Invite Code</button><p id="invidecode_shown"></p><p id="friendslist"></p>
+</div>
+<button id="download_data">Download Data as JSON</button>
+<button id="upload_data">Upload Data from JSON</button>
+<button id="pull_from_lake_button">Pull from Lake</button>
+<script type="module" src="new_dashboard.js"></script>
+</html>
